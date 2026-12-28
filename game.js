@@ -285,6 +285,6 @@ addEventListener('keydown',e=>{if($('#play').hidden)return;if((e.ctrlKey||e.meta
 window.claude?.use?.('downloads').then(d=>{if(!d)return;$('#sv').hidden=false;$('#sv').onclick=()=>last.k.toBlob(async b=>{try{await d.save({filename:`shakhbata-${last.l.id}.png`,data:b})}catch{}})}).catch(()=>{});
 home();
 /* لو الصفحة اتحدّثت في نص الرسمة نرجع لنفس المكان */
-const hot=window.claude?.hot;hot?.snapshot?.(()=>L&&!duel&&!P&&!$('#play').hidden?{id:L.id,mode,ops,col:L.s.flatMap((s,i)=>s.v?[[i,s.c,s.v]]:[])}:{});
-const back=d=>{if(d?.id&&LESSONS.some(l=>l.id==d.id))start(d.id,d.mode,d.ops,false,d.col)};hot?.ready?hot.ready(back):back(hot?.data);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>L&&!duel&&!P&&!$('#play').hidden?{id:L.id,n:L.s.length,mode,ops,col:L.s.flatMap((s,i)=>s.v?[[i,s.c,s.v]]:[])}:{});
+const back=d=>{if(d?.id&&LESSONS.some(l=>l.id==d.id&&l.n==d.n/* الرسمة اتعملت من جديد: مانرجعش لخطوات قديمة */))start(d.id,d.mode,d.ops,false,d.col)};hot?.ready?hot.ready(back):back(hot?.data);
 }
