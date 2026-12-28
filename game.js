@@ -138,7 +138,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;if(cur.t
  if(s.t=='s'&&live.length)$('#acc').textContent=pc(100*clamp(1-(avg(live.slice(-14))/tol())**1.25,0,1));
  if(s.t=='f'&&cur[0][3]<8&&performance.now()-gt>gw){const t=performance.now();check();gw=Math.max(140,(performance.now()-t)*9)};ask()});
 /* قوة التنعيم: على قد رعشة الصباع على الشاشة، وأخف في الأشكال الصغيرة عشان ملامحها ما تضيعش */
-const softOf=s=>{let z;if(s.t=='f')z=Math.sqrt(fieldOf(s).area)*.34;else{let a=1e3,b=1e3,c=0,d=0;for(const q of G){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}z=Math.hypot(c-a,d-b)*.2}return clamp(z,2.5,clamp(26*600/(px||600),10,30))};
+const softOf=s=>{let z;if(s.t=='f')z=Math.sqrt(fieldOf(s).area)*.34;else{let a=1e3,b=1e3,c=0,d=0;for(const q of G){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}z=Math.hypot(c-a,d-b)*.2}/* السلايدر: صفر من غير تنعيم، ومية أقوى حاجة */return clamp(z,2.5,clamp(26*600/(px||600),10,30))*(db.sm??45)/80};
 /* لباقي اللاعبين: نبعت النقط بعد ما تنعم */
 const send=n=>{for(;cur&&cur.sent<n;)tok(cur[cur.sent++])};
 /* نقطة تلوين: كل أداة ليها عرضها */
@@ -284,9 +284,10 @@ const colIn=t=>{let ch=false;if(typeof t=='string'&&t.length<2500)for(const m of
 let tool=clamp(db.tool|0,0,6),last0=tool;const size=[12,12];
 const tools=()=>{const f=L?.s[at]?.t=='f',s=L?.s[at];if(!f&&tool>7)tool=last0;$('#brush').setAttribute('aria-pressed',tool<8);$('#lasso').setAttribute('aria-pressed',tool==8);$('#rub').setAttribute('aria-pressed',tool==9);$('#lasso').disabled=$('#rub').disabled=!f;$('#size').disabled=!f||tool==8;$('#size').value=size[tool==9?1:0];
  $('#undo').disabled=!pend.length&&!g0?.op&&(!ops.length||!!P);$('#redo').disabled=!rs.length;nextBtn();$('#bn2').textContent=BR[last0][1];
- if(s)for(const c of $('#bl').querySelectorAll('canvas')){const x=c.getContext('2d'),k=+c.dataset.k;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(2,2);const p=[];for(let i=0;i<=30;i++)p.push([10+i*2.9,18+Math.sin(i/4.6)*8,11,k]);paintStroke(x,p,s.c)}};
-$('#bl').innerHTML=BR.map(([k,n])=>`<button data-b="${k}"><canvas width="212" height="72" data-k="${k}"></canvas><span>${n}</span></button>`).join('');
-const menu=v=>{$('#bl').hidden=!v;$('#brush').setAttribute('aria-expanded',v);if(v)for(const b of $('#bl').children)b.setAttribute('aria-pressed',+b.dataset.b==last0)};
+ if(s)for(const c of $('#bl').querySelectorAll('canvas')){const x=c.getContext('2d'),k=+c.dataset.k;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);x.scale(2,2);const p=[];for(let i=0;i<=30;i++)p.push([10+i*2.9,18+Math.sin(i/4.6)*8,11,k]);const h=parseInt(s.c.slice(1),16),li=(h>>16)*.3+(h>>8&255)*.59+(h&255)*.11;paintStroke(x,p,li>215?'#8a94a8':s.c)/* الفاتح ما بيبانش على الأبيض */}};
+$('#bl').innerHTML=`<label class="smr"><span>تنعيم الخط</span><output id="smv"></output><input type="range" id="sm" min="0" max="100" step="5"></label>`+BR.map(([k,n])=>`<button data-b="${k}"><canvas width="212" height="72" data-k="${k}"></canvas><span>${n}</span></button>`).join('');
+const menu=v=>{$('#bl').hidden=!v;$('#brush').setAttribute('aria-expanded',v);if(v)for(const b of $('#bl').querySelectorAll('[data-b]'))b.setAttribute('aria-pressed',+b.dataset.b==last0)};
+{const m=$('#sm'),v=()=>{const n=+m.value;$('#smv').textContent=n?ar(n)+'٪':'من غير';m.setAttribute('aria-valuetext',$('#smv').textContent)};m.value=db.sm??45;v();m.oninput=()=>{db.sm=+m.value;v()};m.onchange=save}
 $('#brush').onclick=()=>{const o=$('#bl').hidden;if(tool>7){tool=last0;tools();return}menu(o)};
 $('#bl').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;tool=last0=db.tool=+b.dataset.b;save();menu(false);tools()};
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('#bl,#brush'))menu(false)},true);

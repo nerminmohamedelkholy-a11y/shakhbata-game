@@ -125,6 +125,7 @@ html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overs
 #play .rail{display:grid;grid-template-columns:auto auto;max-width:none;align-content:space-evenly;justify-items:center;padding:6px 8px}.rail hr{display:none}#size{writing-mode:horizontal-tb;direction:rtl;grid-column:1/-1;width:104px;min-height:44px;height:44px;order:1}.rail .wide{width:52px;height:56px;min-width:0}.rail #lasso,.rail #rub{order:2}#pal,#bl{left:calc(100% + 8px);right:auto;bottom:4px;max-height:calc(100dvh - 16px);overflow-y:auto}}
 @media(max-width:620px){.rg .shot{width:78%}}
 #play,#play button{touch-action:none}#play #pal,#play #bl,#play #bl button{touch-action:pan-x pan-y}
+.smr{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;font-weight:700;font-size:15px;padding:4px 8px 0}.smr output{opacity:.75}.smr input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--red);cursor:pointer;touch-action:none}
 
 @supports not (color:light-dark(red,red)){:root{color-scheme:light;--y:#fff;--ink:#1d2433;--bg:#cfe3fd;--card:#fff;--soft:#4d5a72;--red:#2f66f0;--btn:#2a62ee;--bt:#fff;--paper:#fff;--hv:#dfe8f5;--on:#1d2433;--rail:#e6ecf4;--sh:0 4px 14px #3b629f24}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -253,4 +254,5 @@ html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overs
 #play .rail{display:grid;grid-template-columns:auto auto;max-width:none;align-content:space-evenly;justify-items:center;padding:6px 8px}.rail hr{display:none}#size{writing-mode:horizontal-tb;direction:rtl;grid-column:1/-1;width:104px;min-height:44px;height:44px;order:1}.rail .wide{width:52px;height:56px;min-width:0}.rail #lasso,.rail #rub{order:2}#pal,#bl{left:calc(100% + 8px);right:auto;bottom:4px;max-height:calc(100dvh - 16px);overflow-y:auto}}
 @media(max-width:620px){.rg .shot{width:78%}}
 #play,#play button{touch-action:none}#play #pal,#play #bl,#play #bl button{touch-action:pan-x pan-y}
+.smr{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;font-weight:700;font-size:15px;padding:4px 8px 0}.smr output{opacity:.75}.smr input{grid-column:1/-1;width:100%;height:44px;margin:0;accent-color:var(--red);cursor:pointer;touch-action:none}
 }
