@@ -53,7 +53,7 @@ const wet=()=>{const k=cv.width/600,s=L?.s[at];wl.setTransform(1,0,0,1,0,0);wl.c
 /* الجزء اللي نعم وثبت من الخط الحالي يتطبع مرة واحدة، ونعيد رسم الطرف بس */
 const bake=(p,col)=>{const k=p[0][3];if(k==5||k>7||!(p.sent>2))return 1;const b=p.bk||1;if(p.sent>b){paintStroke(wl,p,col,0,b,p.sent);p.bk=p.sent}return p.bk};
 const frame=()=>{raf=0;if(!L)return;const k=cv.width/600,s=L.s[at];cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.width);bx.clearRect(0,0,cv.width,cv.width);bx.drawImage(pl.canvas,0,0);
- cx.setTransform(k,0,0,k,0,0);const all=cur?[...pend,cur]:pend;if(s?.t=='f'&&all.length){const bk=cur?bake(cur,s.c):1;cx.setTransform(1,0,0,1,0,0);cx.drawImage(wl.canvas,0,0);cx.setTransform(k,0,0,k,0,0);if(cur){if(cur[0][3]==8){cx.save();cx.globalAlpha=.55;paintStroke(cx,cur,s.c);cx.restore();cx.strokeStyle='#2b1b3d';cx.lineWidth=2.5;cx.setLineDash([8,6]);cx.beginPath();for(const q of cur)cx.lineTo(q[0],q[1]);cx.closePath();cx.stroke();cx.setLineDash([])}else paintStroke(cx,cur,s.c,0,bk)}}if(P)drawPeers('f');
+ cx.setTransform(k,0,0,k,0,0);const cur=moved()?now():null,all=cur?[...pend,cur]:pend;if(s?.t=='f'&&all.length){const bk=cur?bake(cur,s.c):1;cx.setTransform(1,0,0,1,0,0);cx.drawImage(wl.canvas,0,0);cx.setTransform(k,0,0,k,0,0);if(cur){if(cur[0][3]==8){cx.save();cx.globalAlpha=.55;paintStroke(cx,cur,s.c);cx.restore();cx.strokeStyle='#2b1b3d';cx.lineWidth=2.5;cx.setLineDash([8,6]);cx.beginPath();for(const q of cur)cx.lineTo(q[0],q[1]);cx.closePath();cx.stroke();cx.setLineDash([])}else paintStroke(cx,cur,s.c,0,bk)}}if(P)drawPeers('f');
  cx.setTransform(1,0,0,1,0,0);cx.drawImage(il.canvas,0,0);cx.setTransform(k,0,0,k,0,0);
  if(s?.t=='s')for(const p of all)inkSeg(cx,p,s.c);if(s?.t=='d'&&g0?.op)drawInk(cx,L,g0.op);if(P)drawPeers('s');
  if(flash)for(const p of flash.pts)for(let i=1;i<p.length;i++)if(dist(p[i],flash.g)>flash.t){cx.strokeStyle='#ff2e63';cx.lineWidth=5;cx.beginPath();cx.moveTo(p[i-1][0],p[i-1][1]);cx.lineTo(p[i][0],p[i][1]);cx.stroke()}};
@@ -96,12 +96,17 @@ const pos=e=>{const[cx,cy]=mid(),x=e.clientX-cx-Z.x,y=e.clientY-cy-Z.y,c=Math.co
 const zoom=(k,x,y,r)=>{Z.k=clamp(k,.7,5);Z.x=x;Z.y=y;Z.r=r;$('#paper').style.transform=k==1&&!x&&!y&&!r?'':`translate(${x}px,${y}px) rotate(${r}rad) scale(${Z.k})`;$('#fitb').hidden=Z.k==1&&!Z.x&&!Z.y&&!Z.r;$('#paper').style.setProperty('--k',Z.k);px=cv.offsetWidth*Z.k};
 /* نكبّر/نلف حوالين نقطة على الشاشة */
 const about=(ax,ay,bx,by,dk,dr)=>{const[cx,cy]=mid(),k=clamp(Z.k*dk,.7,5),q=k/Z.k,c=Math.cos(dr)*q,s=Math.sin(dr)*q,vx=cx+Z.x-ax,vy=cy+Z.y-ay;zoom(k,bx+vx*c-vy*s-cx,by+vx*s+vy*c-cy,Z.r+dr)};
-const T=new Map;let penAt=0,downAt=0,gz=null,tapN=0,tapAt=0,rs0=null;
+/* كف الإيد: لمسة عريضة، أو أي لمسة والقلم مستخدم قريب. دي ما بترسمش */
+const wide=e=>Math.max(e.width||0,e.height||0),palm=e=>e.pointerType=='touch'&&(wide(e)>58||Date.now()-penAt<6e4&&penAt>0);
+/* لمسة من غير حركة مش رسم، إلا لو على حتة صغيرة زي نقطة العين */
+const now=()=>cur,moved=()=>cur&&(cur.touch?cur.far>9:true),dotOk=(s,p)=>{if(s.t!='f')return false;const d=fd(s,p[0],p[1]);return d>0&&d<14};
+const drop=()=>{if(!cur)return;log('u');rs=rs0||[];cur=null;pid=null;wet();ask()};
+const T=new Map;let penAt=0,downAt=0,gz=null,tapN=0,tapAt=0,tapW=0,rs0=null;
 const settle=()=>{if(Z.k<1.1)zoom(1,0,0,0);fit()};
-stage.addEventListener('pointerdown',e=>{if(e.pointerType!='touch')return;/* كف الإيد: لمسة جديدة والخط شغال، أو القلم لسه مستخدم */if(pid!==null&&pid!==e.pointerId&&Date.now()-downAt>220||Date.now()-penAt<500)return;if(!T.size){tapAt=Date.now();tapN=0}tapN=Math.max(tapN,T.size+1);T.set(e.pointerId,[e.clientX,e.clientY]);gz=null;if(T.size==2&&(pid===null||T.has(pid))){/* أول صباع كان بداية لمستين مش رسم */if(cur){log('u');rs=rs0||[];cur=null;wet()}cur=null;pid=null;ask()}});
+stage.addEventListener('pointerdown',e=>{if(e.pointerType!='touch'||wide(e)>58)return;/* كف الإيد: لمسة جديدة والخط شغال، أو القلم لسه مستخدم */if(pid!==null&&pid!==e.pointerId&&Date.now()-downAt>220||Date.now()-penAt<500)return;if(!T.size){tapAt=Date.now();tapN=0;tapW=0}tapW=Math.max(tapW,wide(e));tapN=Math.max(tapN,T.size+1);T.set(e.pointerId,[e.clientX,e.clientY]);gz=null;if(T.size==2&&(pid===null||T.has(pid))){/* أول صباع كان بداية لمستين مش رسم */if(cur){log('u');rs=rs0||[];cur=null;wet()}cur=null;pid=null;ask()}});
 addEventListener('pointermove',e=>{if(!T.has(e.pointerId))return;const o=[...T.values()].slice(0,2),n=[e.clientX,e.clientY];if(T.size>1&&pid===null){/* تكبير مقصود بس: الصباعين لازم يبعدوا أو يتحركوا بجد */if(gz!=1){gz??=o.map(q=>[...q]);T.set(e.pointerId,n);const[c,d]=[...T.values()],[a,b]=gz,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]);if(Math.abs(m-l)>Math.max(22,l*.12)||Math.hypot(a[0]+b[0]-c[0]-d[0],a[1]+b[1]-c[1]-d[1])/2>22)gz=1;return}const[a,b]=o;T.set(e.pointerId,n);const[c,d]=[...T.values()],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]),dr=Math.atan2(d[1]-c[1],d[0]-c[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);about((a[0]+b[0])/2,(a[1]+b[1])/2,(c[0]+d[0])/2,(c[1]+d[1])/2,m/l,Math.atan2(Math.sin(dr),Math.cos(dr)))}else T.set(e.pointerId,n)});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!T.delete(e.pointerId))return;if(T.size==1)settle();
- /* زي برامج الرسم: لمسة بصباعين رجوع، وبتلاتة إعادة */if(!T.size&&tapN>1){const ok=t=='pointerup'&&gz!=1&&Date.now()-tapAt<380&&tapN<4,b=$(tapN==2?'#undo':'#redo');if(ok&&!b.disabled){b.click();pop(tapN==2?'رجوع':'إعادة',300,60)}tapN=0}});
+ /* زي برامج الرسم: لمسة بصباعين رجوع، وبتلاتة إعادة */if(!T.size&&tapN>1){const ok=t=='pointerup'&&gz!=1&&Date.now()-tapAt<380&&tapN<4&&tapW<48,b=$(tapN==2?'#undo':'#redo');if(ok&&!b.disabled){b.click();pop(tapN==2?'رجوع':'إعادة',300,60)}tapN=0}});
 let wt=0;stage.addEventListener('wheel',e=>{e.preventDefault();if(pid!==null)return;about(e.clientX,e.clientY,e.clientX,e.clientY,Math.exp(-clamp(e.deltaY,-60,60)*.006),0);clearTimeout(wt);wt=setTimeout(settle,160)},{passive:false});
 $('#fitb').onclick=()=>{zoom(1,0,0,0);fit()};
 let pid=null,lt=0,live=[];
@@ -113,17 +118,19 @@ const SPILL=.14;let gt=0,gw=140;
 const ready2=()=>{const s=L?.s[at];if(!s||!g0)return false;return s.t=='f'?pend.length>0&&g0.cov>=(fieldOf(s).area<450?.2:.5):!!g0.op};
 const full=()=>ready2()&&(L.s[at].t!='f'||g0.cov>=(fieldOf(L.s[at]).m<6.5?.75:.88));
 const nextBtn=()=>{const s=L?.s[at],y=ready2();$('#ok').hidden=!s;$('#ok').setAttribute('aria-disabled',!y);$('#ok').classList.toggle('go',full());$('#okt').textContent=s&&ops.length+1>=L.s.length?'خلصنا الرسمة':'الخطوة اللي بعدها'};
-const check=()=>{const s=L.s[at];g0=grade(s,cur?[...pend,cur]:pend,cells);gt=performance.now();$('#acc').textContent=pc(g0.cov*100);nextBtn();$('#tip').textContent=g0.out>SPILL&&g0.cov>.6?'في لون خرج بره الحدود. نمسحه بالاستيكة، أو نكمّل كده':g0.cov>.3&&steady(pend)<70?'الإيد بترعش وده بينزّل السكور. نمشي بالراحة':full()?'تمام! ندوس على الزرار لما نخلص':s.tip||'نلوّن المربعات كلها'};
+const check=()=>{const s=L.s[at];g0=grade(s,moved()?[...pend,cur]:pend,cells);gt=performance.now();$('#acc').textContent=pc(g0.cov*100);nextBtn();$('#tip').textContent=g0.out>SPILL&&g0.cov>.6?'في لون خرج بره الحدود. نمسحه بالاستيكة، أو نكمّل كده':g0.cov>.3&&steady(pend)<70?'الإيد بترعش وده بينزّل السكور. نمشي بالراحة':full()?'تمام! ندوس على الزرار لما نخلص':s.tip||'نلوّن المربعات كلها'};
 /* خط: نقيس كل الضربات سوا */
 const checkLine=()=>{const s=L.s[at],r=pend.length?judge(pend):null;g0=r&&!r.bad&&!r.more?{op:{i:at,pts:pend,...r}}:null;$('#acc').textContent=g0?pc(r.sc):ops.some(o=>!o.remote)?pc(score()):'—';$('#tip').textContent=g0?'تمام! ندوس على الزرار لما نخلص':s.tip||'وخط كمان زيه';nextBtn();tools();ask();return r};
 for(const t of['pointermove','pointerup'])addEventListener(t,e=>{if(e.pointerType=='pen'&&pid===e.pointerId)penAt=Date.now()},true);
 /* الصفحة نفسها ما تكبرش وإحنا بنرسم. لو كانت مكبّرة من قبل كده نسيبها ترجع */
 for(const t of['gesturestart','gesturechange','touchstart','touchmove'])$('#play').addEventListener(t,e=>{if((e.touches?.length>1||t[0]=='g')&&(visualViewport?.scale||1)<1.02&&e.cancelable)e.preventDefault()},{passive:false});
 $('#play').addEventListener('dblclick',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{if(e.pointerType=='pen')penAt=Date.now();if(pid===null)downAt=Date.now();if(pid!==null||lock||!L||!L.s[at]||e.button>0||T.size||e.pointerType=='touch'&&Date.now()-penAt<4000)return;e.preventDefault();const s=L.s[at],p=pos(e);
+cv.addEventListener('pointerdown',e=>{if(e.pointerType=='pen')penAt=Date.now();
+ if(palm(e))return;/* القلم أو صباع جديد ياخد مكان إيد ساندة ما اتحركتش */if(pid!==null&&cur?.touch&&(e.pointerType=='pen'||!moved()&&Date.now()-downAt>220)){T.delete(pid);drop()}if(e.pointerType=='pen')T.clear();
+ if(pid===null)downAt=Date.now();if(pid!==null||lock||!L||!L.s[at]||e.button>0||T.size||e.pointerType=='touch'&&Date.now()-penAt<4000)return;e.preventDefault();const s=L.s[at],p=pos(e);
  if(s.t=='d'){const d=Math.hypot(p[0]-s.x,p[1]-s.y),T=tol()*1.5;if(d>T){pop('أقرب للعلامة',p[0],p[1],'bad');beep(170);return showGuide()}const sc=Math.round(100*(1-.6*(d/T)**1.2));rs=[];g0={op:{i:at,x:p[0],y:p[1],sc,a:sc,c:100,q:100}};beep(520);$('#acc').textContent=pc(sc);$('#tip').textContent='تمام! ندوس على الزرار لما نخلص';nextBtn();tools();return ask()}
- pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}lt=e.timeStamp;live=[];rs0=rs;rs=[];const k=s.t=='f'?tool:tool>7?0:tool;head(k);cur=[s.t=='f'?dab(s,p,k,e):[p[0],p[1],s.w*(e.pointerType=='pen'?.6:.9),k]];cur.src=[cur[0]];cur.raw=[cur[0]];cur.sg=softOf(s);cur.sent=0;if(mode=='memory'&&s.t=='s'){clearTimeout(hintT);const g=gd.querySelector('.g');if(g)g.style.opacity=0}ask()});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;const s=L.s[at],ev=e.getCoalescedEvents?.()||[];
+ pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}lt=e.timeStamp;live=[];rs0=rs;rs=[];const k=s.t=='f'?tool:tool>7?0:tool;head(k);cur=[s.t=='f'?dab(s,p,k,e):[p[0],p[1],s.w*(e.pointerType=='pen'?.6:.9),k]];cur.touch=e.pointerType=='touch';cur.far=0;cur.at=[e.clientX,e.clientY];cur.src=[cur[0]];cur.raw=[cur[0]];cur.sg=softOf(s);cur.sent=0;if(mode=='memory'&&s.t=='s'){clearTimeout(hintT);const g=gd.querySelector('.g');if(g)g.style.opacity=0}ask()});
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;if(cur.touch){if(wide(e)>72&&cur.far<60){T.delete(pid);return drop()}cur.far=Math.max(cur.far,Math.hypot(e.clientX-cur.at[0],e.clientY-cur.at[1]))}const s=L.s[at],ev=e.getCoalescedEvents?.()||[];
  for(const v of ev.length?ev:[e]){const p=pos(v),R=cur.raw,r=R[R.length-1],S=cur.src,q=S[S.length-1],d=Math.hypot(p[0]-q[0],p[1]-q[1]);
   /* حركة الإيد زي ما هي: منها بنقيس الثبات */const lag=Math.min(.35,5/(Math.hypot(p[0]-r[0],p[1]-r[1])||1)),x=p[0]-(p[0]-r[0])*lag,y=p[1]-(p[1]-r[1])*lag;if(Math.hypot(x-r[0],y-r[1])>=1.4)R.push([x,y,0,r[3]]);
   if(d<STEP)continue;const w=s.t=='s'?width(v,p,q):0,n=d/STEP|0;for(let i=1;i<=n;i++){const t=i*STEP/d,a=[q[0]+(p[0]-q[0])*t,q[1]+(p[1]-q[1])*t,q[2]+(w-q[2])*t,q[3]];S.push(s.t=='f'?dab(s,a,q[3],v,S[S.length-1]):a)}if(s.t=='s')live.push(dist(p,G));lt=v.timeStamp}
@@ -144,7 +151,7 @@ const steady=pts=>{const v=[];for(const l0 of pts){const p=l0.raw||l0;if(p[0][3]
  if(v.length<8)return 100;v.sort((a,b)=>a-b);return Math.round(100-clamp((avg(v.slice(0,Math.ceil(v.length*.7)))-.7)*32,0,80))};
 const endFill=()=>{if(L.s[at].t!='f'){const o=g0.op,l=o.pts?.[o.pts.length-1],e=l?l[l.length-1]:[o.x,o.y-50];return commit(o,e[0],e[1])}const pts=cur?[...pend,cur]:pend,l=pts[pts.length-1],p=l[l.length-1],g=grade(L.s[at],pts),a=100*clamp(1-g.out*1.6,0,1),c=100*g.cov,q=steady(pts),sc=Math.round(clamp(a*.65+c*.35-(c<90?(90-c)*.5:0)-(100-q)*.6,0,100));pid=null;commit({i:at,pts,sc,a,c,q},p[0],p[1])};
 const fresh=()=>{wet();check();rest();tools();ask()};
-const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!cur)return;send(cur.length);const s=L.s[at],p=cur[cur.length-1],stroke=cur;cur=null;
+const up=e=>{if(e.pointerId!==pid)return;pid=null;if(!cur)return;if(!moved()&&!dotOk(L.s[at],cur[0]))return drop();send(cur.length);const s=L.s[at],p=cur[cur.length-1],stroke=cur;cur=null;
  if(e.type=='pointercancel'){if(s.t=='f'){pend.push(stroke);fresh()}return ask()}
  if(s.t=='f'){if(stroke[0][3]==8&&stroke.length<4)return ask();pend.push(stroke);return fresh()}
  if(stroke.length<3){log('u');return ask()}pend.push(stroke);const r=checkLine();
