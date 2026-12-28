@@ -141,6 +141,10 @@ html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overs
 @media(max-width:700px){#bk:not([hidden])~.pill{display:none}#bk:not([hidden])~#sb{margin-inline-start:auto}}
 @media(min-width:701px) and (max-width:1000px){.cg #live{grid-column:1/-1}}
 @media(min-width:701px) and (orientation:portrait){#s1{flex-direction:column;gap:26px;padding:44px 30px 36px;text-align:center}#s1p{flex:none;width:78%}.st1{flex:none;width:80%}.so{flex-direction:column;text-align:center;padding:28px 20px}.so svg{flex:none;width:62%;max-width:210px}}
+/* زراير الزوم */
+.zb{display:flex;align-items:center;flex:none;background:var(--rail);border-radius:24px;padding:2px}.zb button{width:48px;height:46px;border-radius:23px;display:grid;place-items:center;padding:0;font-weight:700;font-size:15px}.zb #fitb{width:58px}.zb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}.zb button:hover:not(:disabled){background:var(--hv)}.zb button:active:not(:disabled){background:var(--btn);color:#fff}.zb button:disabled{cursor:default}.zb #zi:disabled,.zb #zo:disabled{opacity:.35}
+@media(max-width:700px){.zb button{width:44px;height:44px}#play:not(.zm) #fitb,#play.zm #stepn{display:none}}
+@media(max-height:500px) and (min-width:500px){#play .pr{flex-direction:row;flex-wrap:wrap;gap:10px 8px}#play .prog{flex:1 0 100%;margin:0 0 4px}.zb button{width:44px;height:44px}#play:not(.zm) #fitb,#play.zm #stepn{display:none}}
 
 @supports not (color:light-dark(red,red)){:root{color-scheme:light;--y:#fff;--ink:#1d2433;--bg:#cfe3fd;--card:#fff;--soft:#4d5a72;--red:#2f66f0;--btn:#2a62ee;--bt:#fff;--paper:#fff;--hv:#dfe8f5;--on:#1d2433;--rail:#e6ecf4;--sh:0 4px 14px #3b629f24}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -285,4 +289,8 @@ html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;overs
 @media(max-width:700px){#bk:not([hidden])~.pill{display:none}#bk:not([hidden])~#sb{margin-inline-start:auto}}
 @media(min-width:701px) and (max-width:1000px){.cg #live{grid-column:1/-1}}
 @media(min-width:701px) and (orientation:portrait){#s1{flex-direction:column;gap:26px;padding:44px 30px 36px;text-align:center}#s1p{flex:none;width:78%}.st1{flex:none;width:80%}.so{flex-direction:column;text-align:center;padding:28px 20px}.so svg{flex:none;width:62%;max-width:210px}}
+/* زراير الزوم */
+.zb{display:flex;align-items:center;flex:none;background:var(--rail);border-radius:24px;padding:2px}.zb button{width:48px;height:46px;border-radius:23px;display:grid;place-items:center;padding:0;font-weight:700;font-size:15px}.zb #fitb{width:58px}.zb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round}.zb button:hover:not(:disabled){background:var(--hv)}.zb button:active:not(:disabled){background:var(--btn);color:#fff}.zb button:disabled{cursor:default}.zb #zi:disabled,.zb #zo:disabled{opacity:.35}
+@media(max-width:700px){.zb button{width:44px;height:44px}#play:not(.zm) #fitb,#play.zm #stepn{display:none}}
+@media(max-height:500px) and (min-width:500px){#play .pr{flex-direction:row;flex-wrap:wrap;gap:10px 8px}#play .prog{flex:1 0 100%;margin:0 0 4px}.zb button{width:44px;height:44px}#play:not(.zm) #fitb,#play.zm #stepn{display:none}}
 }

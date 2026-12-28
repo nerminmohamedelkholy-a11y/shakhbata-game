@@ -45,7 +45,7 @@ const cv=$('#cv'),cx=cv.getContext('2d'),bs=$('#bs'),bx=bs.getContext('2d'),gd=$
 let P=null,L=null,mode='trace',ops=[],at=0,G=null,cells=null,g0=null,rs=[],cur=null,pend=[],px=600,raf=0,flash=null,duel=null,lock=false,hintT=0,last=null,token=0;
 const view=v=>{for(const i of['home','play','res'])$('#'+i).hidden=i!=v;scrollTo(0,0)};
 const tol=()=>24*clamp(560/(px||600),1,1.7);
-const fit=()=>{const w0=cv.offsetWidth;if(!w0)return;const k0=Z?.k||1;px=w0*k0;const w=Math.min(2200,Math.round(w0*Math.min(devicePixelRatio||1,2.5)*clamp(k0,1,2.5)));if(cv.width!=w){for(const c of[cv,bs,pl.canvas,il.canvas,wl.canvas])c.width=c.height=w}cache()};
+const fit=soft=>{const w0=cv.offsetWidth;if(!w0)return;const k0=Z?.k||1;px=w0*k0;const w=Math.min(2200,Math.round(w0*Math.min(devicePixelRatio||1,2.5)*clamp(k0<1.1?1:Math.ceil(k0*2-.2)/2,1,2.5)));if(soft===true&&cv.width==w)return;if(cv.width!=w){for(const c of[cv,bs,pl.canvas,il.canvas,wl.canvas])c.width=c.height=w}cache()};
 const cache=()=>{if(!L)return;const k=cv.width/600;for(const c of[pl,il]){c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.width);c.setTransform(k,0,0,k,0,0)}
  for(const o of L.names?[...ops].sort((a,b)=>a.i-b.i):ops)L.s[o.i].t=='f'?brush(pl,L.s[o.i],o):drawInk(L.lay?pl:il,L,o);wet();frame()};
 /* الخطوة الحالية على طبقة لوحدها عشان الاستيكة تمسح منها هي بس */
@@ -58,7 +58,7 @@ const frame=()=>{raf=0;if(!L)return;const k=cv.width/600,s=L.s[at];cx.setTransfo
  if(s?.t=='s')for(const p of all)inkSeg(cx,p,s.c);if(s?.t=='d'&&g0?.op)drawInk(cx,L,g0.op);if(P)drawPeers('s');
  if(flash)for(const p of flash.pts)for(let i=1;i<p.length;i++)if(dist(p[i],flash.g)>flash.t){cx.strokeStyle='#ff2e63';cx.lineWidth=5;cx.beginPath();cx.moveTo(p[i-1][0],p[i-1][1]);cx.lineTo(p[i][0],p[i][1]);cx.stroke()}};
 const ask=()=>{raf||=requestAnimationFrame(frame)};
-new ResizeObserver(fit).observe(cv);
+new ResizeObserver(()=>fit()).observe(cv);
 
 const pop=(t,x,y,k='')=>{for(const q of $('#pop').querySelectorAll('b'))q.remove();const b=document.createElement('b');b.textContent=t;b.className=k;b.style.left=clamp(x/6,16,84)+'%';b.style.top=clamp(y/6,8,92)+'%';$('#pop').append(b);setTimeout(()=>b.remove(),1000)};
 const score=()=>Math.round(avg(ops.filter(o=>!o.remote&&!L.s[o.i].aux).map(o=>o.sc)));
@@ -76,7 +76,7 @@ const step=()=>{pend=[];cur=null;g0=null;cells=null;wet();if(P){pid=null;claim()
  else if(s.t=='d')gd.innerHTML=`<g class="g"><circle cx="${s.x}" cy="${s.y}" r="${s.r+9}" fill="url(#ck)"/></g>`;
  else{gd.innerHTML=`<g class="g"><path d="${s.d}" fill="url(#ck)"${s.e?' stroke="url(#ck)" stroke-width="2" stroke-linejoin="round"':''}/></g><g id="lf"></g>`;
   fieldOf(s);cells=s.cells.map(c=>[c[0],c[1],0])}
- gd.insertAdjacentHTML('afterbegin',CK(s.c));showGuide();tools();frame();if(P){pub();who()}};
+ gd.insertAdjacentHTML('afterbegin',CK(s.c));showGuide();tools();frame();if(!P)follow();if(P){pub();who()}};
 const commit=(o,x,y)=>{ops.push(o);if(P)P.dn[L.s[o.i].o]=(P.dn[L.s[o.i].o]||0)+1;else at++;pend=[];cur=null;const s=L.s[o.i],c=s.t=='f'?pl:il;if(s.t=='f')brush(pl,s,o);else drawInk(L.lay?pl:il,L,o);
  pop(pc(o.sc),x,y);beep(420+o.sc*4);if(o.sc>=90)beep(660+o.sc*3,.08);
  if(s.t=='s'){const f=flash={pts:o.pts,g:G,t:tol()*.42};setTimeout(()=>{if(flash==f){flash=null;ask()}},650)}
@@ -93,7 +93,22 @@ const judge=(pts)=>{const s=L.s[at],T=tol(),e=pts[pts.length-1],ds=resample(e,6)
 /* ---- إدخال ---- */
 const stage=$('.stage'),Z={k:1,x:0,y:0,r:0},mid=()=>{const r=stage.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
 const pos=e=>{const[cx,cy]=mid(),x=e.clientX-cx-Z.x,y=e.clientY-cy-Z.y,c=Math.cos(-Z.r),s=Math.sin(-Z.r),w=cv.offsetWidth;return[(x*c-y*s)/Z.k/w*600+300,(x*s+y*c)/Z.k/w*600+300]};
-const zoom=(k,x,y,r)=>{Z.k=clamp(k,.7,5);Z.x=x;Z.y=y;Z.r=r;$('#paper').style.transform=k==1&&!x&&!y&&!r?'':`translate(${x}px,${y}px) rotate(${r}rad) scale(${Z.k})`;$('#fitb').hidden=Z.k==1&&!Z.x&&!Z.y&&!Z.r;$('#paper').style.setProperty('--k',Z.k);px=cv.offsetWidth*Z.k};
+/* الحركة بتترسم مرة كل فريم، والدقة بتتظبط بعد ما الصباع يسكت */
+let zr=0,zg=0,zt=null,zf=0;
+const zdraw=()=>{zr=0;$('#paper').style.transform=Z.k==1&&!Z.x&&!Z.y&&!Z.r?'':`translate(${Z.x}px,${Z.y}px) rotate(${Z.r}rad) scale(${Z.k})`};
+const zui=()=>{const on=Z.k!=1||!!Z.x||!!Z.y||!!Z.r,k=(zt||Z).k;$('#play').classList.toggle('zm',on);$('#fitb').textContent=pc(k*100);$('#fitb').disabled=!on;$('#zo').disabled=k<=1.01;$('#zi').disabled=k>=4.99;$('#paper').style.setProperty('--k',Z.k)};
+const zoom=(k,x,y,r)=>{Z.k=clamp(k,.7,5);Z.x=x;Z.y=y;Z.r=r;$('#paper').style.willChange='transform';zr||=requestAnimationFrame(zdraw)};
+const sharp=()=>{clearTimeout(zf);zf=setTimeout(()=>{if(pid===null&&!zt&&gz!=1){$('#paper').style.willChange='';fit(true)}else sharp()},260)};
+const stopGlide=()=>{if(!zt)return;cancelAnimationFrame(zg);zt=null;px=cv.offsetWidth*Z.k;zui();sharp()};
+const glide=(k,x,y,r=0)=>{cancelAnimationFrame(zg);const a={...Z},t0=performance.now(),D=calm?1:240;zt={k,x,y,r};zui();const go=t=>{if(!zt)return;const u=clamp((t-t0)/D,0,1),e=1-(1-u)**3,m=(p,q)=>p+(q-p)*e;
+ /* المركز يتحرك مع التكبير بنفس النسبة عشان الورقة ما تتزحلقش */const n=a.k*(k/a.k)**e,f=Math.abs(k-a.k)<.01?e:(n-a.k)/(k-a.k);zoom(n,a.x+(x-a.x)*f,a.y+(y-a.y)*f,m(a.r,r));if(u<1)zg=requestAnimationFrame(go);else{zt=null;zoom(k,x,y,r);px=cv.offsetWidth*k;zui();sharp()}};zg=requestAnimationFrame(go)};
+/* نص الشكل المطلوب دلوقتي */
+const aim=()=>{const s=L?.s[at];if(!s)return[300,300];if(s.t=='d')return[s.x,s.y];const q=s.t=='f'?cells:G;if(!q?.length)return[300,300];let a=1e3,b=1e3,c=0,d=0;for(const p of q){a=Math.min(a,p[0]);b=Math.min(b,p[1]);c=Math.max(c,p[0]);d=Math.max(d,p[1])}return[(a+c)/2,(b+d)/2]};
+const look=(p,k,r)=>{const w=cv.offsetWidth*k/600,X=(p[0]-300)*w,Y=(p[1]-300)*w,c=Math.cos(r),n=Math.sin(r);let x=-(X*c-Y*n),y=-(X*n+Y*c);if(!r){const b=stage.getBoundingClientRect(),q=cv.offsetWidth*k,lx=Math.max(0,(q-b.width)/2+24),ly=Math.max(0,(q-b.height)/2+24);x=clamp(x,-lx,lx);y=clamp(y,-ly,ly)}return[x,y]};
+const zstep=d=>{if(pid!==null)return;const z=zt||Z,V=[1,1.5,2,3,4,5],k=d>0?V.find(v=>v>z.k*1.05)||5:[...V].reverse().find(v=>v<z.k*.95)||1;if(k==1)return glide(1,0,0,0);
+ if(z.k<1.05)return glide(k,...look(aim(),k,0),0);/* متكبّرة أصلًا: نفضل باصين على نفس المكان */const q=k/z.k,b=[z.x*q,z.y*q];if(z.r)return glide(k,...b,z.r);const w=cv.offsetWidth*k/600;glide(k,...look([300-b[0]/w,300-b[1]/w],k,0),0)};
+/* لو الخطوة الجديدة بره الشاشة والورقة متكبّرة، نروحلها */
+const follow=()=>{const z=zt||Z;if(z.k<1.05||!L?.s[at])return;const p=aim(),w=cv.offsetWidth*z.k/600,X=(p[0]-300)*w,Y=(p[1]-300)*w,c=Math.cos(z.r),n=Math.sin(z.r),b=stage.getBoundingClientRect();if(Math.abs(X*c-Y*n+z.x)>b.width*.38||Math.abs(X*n+Y*c+z.y)>b.height*.38)glide(z.k,...look(p,z.k,z.r),z.r)};
 /* نكبّر/نلف حوالين نقطة على الشاشة */
 const about=(ax,ay,bx,by,dk,dr)=>{const[cx,cy]=mid(),k=clamp(Z.k*dk,.7,5),q=k/Z.k,c=Math.cos(dr)*q,s=Math.sin(dr)*q,vx=cx+Z.x-ax,vy=cy+Z.y-ay;zoom(k,bx+vx*c-vy*s-cx,by+vx*s+vy*c-cy,Z.r+dr)};
 /* كف الإيد: لمسة عريضة، أو أي لمسة والقلم مستخدم قريب. دي ما بترسمش */
@@ -102,13 +117,16 @@ const wide=e=>Math.max(e.width||0,e.height||0),palm=e=>e.pointerType=='touch'&&(
 const now=()=>cur,moved=()=>cur&&(cur.touch?cur.far>9:true),dotOk=(s,p)=>{if(s.t!='f')return false;const d=fd(s,p[0],p[1]);return d>0&&d<14};
 const drop=()=>{if(!cur)return;log('u');rs=rs0||[];cur=null;pid=null;wet();ask()};
 const T=new Map,born=new Map;let penAt=0,downAt=0,gz=null,tapN=0,tapAt=0,tapW=0,rs0=null;
-const settle=()=>{if(Z.k<1.1)zoom(1,0,0,0);fit()};
-stage.addEventListener('pointerdown',e=>{if(e.pointerType!='touch'||wide(e)>(Date.now()-penAt<6e4?80:120))return;/* لمسة تانية والخط ماشي فعلًا = إيد ساندة. لو الأولى لسه واقفة يبقى الصباعين داخلين يكبّروا الورقة */if(pid!==null&&pid!==e.pointerId&&cur?.far>24&&Date.now()-downAt>220||Date.now()-penAt<500)return;born.set(e.pointerId,Date.now());if(!T.size){tapAt=Date.now();tapN=0;tapW=0}tapW=Math.max(tapW,wide(e));tapN=Math.max(tapN,T.size+1);T.set(e.pointerId,[e.clientX,e.clientY]);gz=null;if(T.size==2&&(pid===null||T.has(pid))){/* أول صباع كان بداية لمستين مش رسم */if(cur){log('u');rs=rs0||[];cur=null;wet()}cur=null;pid=null;ask()}});
-addEventListener('pointermove',e=>{if(!T.has(e.pointerId))return;const o=[...T.values()].slice(0,2),n=[e.clientX,e.clientY];if(T.size>1&&pid===null){/* تكبير مقصود بس: الصباعين لازم يبعدوا أو يتحركوا بجد */if(gz!=1){gz??=o.map(q=>[...q]);T.set(e.pointerId,n);const[c,d]=[...T.values()],[a,b]=gz,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]);if(Math.abs(m-l)>Math.max(22,l*.12)||Math.hypot(a[0]+b[0]-c[0]-d[0],a[1]+b[1]-c[1]-d[1])/2>22)gz=1;return}const[a,b]=o;T.set(e.pointerId,n);const[c,d]=[...T.values()],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]),dr=Math.atan2(d[1]-c[1],d[0]-c[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);about((a[0]+b[0])/2,(a[1]+b[1])/2,(c[0]+d[0])/2,(c[1]+d[1])/2,m/l,Math.atan2(Math.sin(dr),Math.cos(dr)))}else T.set(e.pointerId,n)});
+const settle=()=>{gz=null;if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sharp()}};
+stage.addEventListener('pointerdown',e=>{if(e.pointerType!='touch'||wide(e)>(Date.now()-penAt<6e4?100:140))return;/* لمسة تانية والخط ماشي فعلًا = إيد ساندة. لو الأولى لسه واقفة يبقى الصباعين داخلين يكبّروا الورقة */if(pid!==null&&pid!==e.pointerId&&cur&&cur.far>(cur.touch?60:0)&&Date.now()-downAt>220||Date.now()-penAt<250)return;stopGlide();born.set(e.pointerId,Date.now());if(!T.size){tapAt=Date.now();tapN=0;tapW=0}tapW=Math.max(tapW,wide(e));tapN=Math.max(tapN,T.size+1);T.set(e.pointerId,[e.clientX,e.clientY]);gz=null;if(T.size==2&&(pid===null||T.has(pid))){/* أول صباع كان بداية لمستين مش رسم */if(cur){log('u');rs=rs0||[];cur=null;wet()}cur=null;pid=null;ask()}});
+addEventListener('pointermove',e=>{if(!T.has(e.pointerId))return;const o=[...T.values()].slice(0,2),n=[e.clientX,e.clientY];if(T.size>1&&pid===null){/* تكبير مقصود بس: الصباعين لازم يبعدوا أو يتحركوا بجد */if(gz!=1){gz??=o.map(q=>[...q]);T.set(e.pointerId,n);const[c,d]=[...T.values()],[a,b]=gz,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]);if(Math.abs(m-l)>Math.max(22,l*.12)||Math.hypot(a[0]+b[0]-c[0]-d[0],a[1]+b[1]-c[1]-d[1])/2>22){gz=1;stopGlide()}return}const[a,b]=o;T.set(e.pointerId,n);const[c,d]=[...T.values()],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]),dr=Math.atan2(d[1]-c[1],d[0]-c[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);about((a[0]+b[0])/2,(a[1]+b[1])/2,(c[0]+d[0])/2,(c[1]+d[1])/2,m/l,Math.atan2(Math.sin(dr),Math.cos(dr)))}else T.set(e.pointerId,n)});
 for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!T.delete(e.pointerId))return;if(T.size==1)settle();
  /* زي برامج الرسم: لمسة بصباعين رجوع، وبتلاتة إعادة */if(!T.size&&tapN>1){const ok=t=='pointerup'&&gz!=1&&Date.now()-tapAt<380&&tapN<4&&tapW<75,b=$(tapN==2?'#undo':'#redo');if(ok&&!b.disabled){b.click();pop(tapN==2?'رجوع':'إعادة',300,60)}tapN=0}});
-let wt=0;stage.addEventListener('wheel',e=>{e.preventDefault();if(pid!==null)return;about(e.clientX,e.clientY,e.clientX,e.clientY,Math.exp(-clamp(e.deltaY,-60,60)*.006),0);clearTimeout(wt);wt=setTimeout(settle,160)},{passive:false});
-$('#fitb').onclick=()=>{zoom(1,0,0,0);fit()};
+let wt=0;stage.addEventListener('wheel',e=>{e.preventDefault();if(pid!==null)return;stopGlide();about(e.clientX,e.clientY,e.clientX,e.clientY,Math.exp(-clamp(e.deltaY,-60,60)*.006),0);clearTimeout(wt);wt=setTimeout(settle,160)},{passive:false});
+$('#fitb').onclick=()=>glide(1,0,0,0);$('#zi').onclick=()=>zstep(1);$('#zo').onclick=()=>zstep(-1);
+/* المتصفح ساعات بيضيّع خبر رفع الصباع، فالزوم كان بيقف. عدد الصوابع الحقيقي هو الحكم */
+const recount=e=>{const n=[...e.touches].filter(t=>t.touchType!='stylus').length;for(const i of T.keys()){if(T.size<=n)break;T.delete(i)}if(!e.touches.length){if(gz==1)settle();gz=null;const id=pid;if(id!==null)setTimeout(()=>{if(pid===id)up({pointerId:id})},80)}};
+for(const t of['touchstart','touchend','touchcancel'])addEventListener(t,recount,{passive:true});
 let pid=null,lt=0,live=[];
 const width=(e,p,q)=>{const w=L.s[at].w||6;if(e.pointerType=='pen'&&e.pressure>0)return w*(.45+e.pressure*1.1);const v=Math.hypot(p[0]-q[0],p[1]-q[1])/Math.max(4,e.timeStamp-lt),t=w*clamp(1.18-v*.13,.68,1.18);return q[2]?q[2]*.8+t*.2:t};
 /* الأشكال الصغيرة: كام مربع ناقص عند الأطراف مش مشكلة */
@@ -127,7 +145,7 @@ for(const t of['gesturestart','gesturechange','touchstart','touchmove'])$('#play
 $('#play').addEventListener('dblclick',e=>e.preventDefault());
 cv.addEventListener('pointerdown',e=>{if(e.pointerType=='pen')penAt=Date.now();
  /* إيد ساندة من زمان ما تمنعش الرسم ولا تدخل في التكبير */if(gz!=1)for(const i of[...T.keys()])if(i!==pid&&Date.now()-born.get(i)>900)T.delete(i);if(palm(e))return;/* القلم أو صباع جديد ياخد مكان إيد ساندة ما اتحركتش */if(pid!==null&&cur?.touch&&(e.pointerType=='pen'||!moved()&&Date.now()-downAt>900)){T.delete(pid);drop()}if(e.pointerType=='pen')T.clear();
- if(pid===null)downAt=Date.now();if(pid!==null||lock||!L||!L.s[at]||e.button>0||T.size||e.pointerType=='touch'&&Date.now()-penAt<4000)return;e.preventDefault();const s=L.s[at],p=pos(e);
+ stopGlide();if(pid===null)downAt=Date.now();if(pid!==null||lock||!L||!L.s[at]||e.button>0||T.size||e.pointerType=='touch'&&Date.now()-penAt<4000)return;e.preventDefault();const s=L.s[at],p=pos(e);
  if(s.t=='d'){const d=Math.hypot(p[0]-s.x,p[1]-s.y),T=tol()*1.5;if(d>T){pop('أقرب للعلامة',p[0],p[1],'bad');beep(170);return showGuide()}const sc=Math.round(100*(1-.6*(d/T)**1.2));rs=[];g0={op:{i:at,x:p[0],y:p[1],sc,a:sc,c:100,q:100}};beep(520);$('#acc').textContent=pc(sc);$('#tip').textContent='تمام! ندوس على الزرار لما نخلص';nextBtn();tools();return ask()}
  pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}lt=e.timeStamp;live=[];rs0=rs;rs=[];const k=s.t=='f'?tool:tool>7?0:tool;head(k);cur=[s.t=='f'?dab(s,p,k,e):[p[0],p[1],s.w*(e.pointerType=='pen'?.6:.9),k]];cur.touch=e.pointerType=='touch';cur.far=0;cur.at=[e.clientX,e.clientY];cur.src=[cur[0]];cur.raw=[cur[0]];cur.sg=softOf(s);cur.sent=0;if(mode=='memory'){clearTimeout(hintT);const g=gd.querySelector('.g');if(g)g.style.opacity=0}ask()});
 cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;if(cur.touch){if(wide(e)>95&&cur.far<60){T.delete(pid);return drop()}cur.far=Math.max(cur.far,Math.hypot(e.clientX-cur.at[0],e.clientY-cur.at[1]))}const s=L.s[at],ev=e.getCoalescedEvents?.()||[];
@@ -161,7 +179,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 /* ---- تنقّل ---- */
 let rq=0;const ready=(l,f)=>{const my=++rq;$('#wt').textContent='بنجهّز الرسمة';$('#wait').showModal();loadPro(l).then(()=>{if(my==rq){$('#wait').close();f()}},()=>{if(my==rq)$('#wt').textContent='الرسمة ما اتحمّلتش. نتأكد من النت ونجرّب تاني.'})};
-const start=(id,m,keep,keepP,keepC)=>{const l0=LESSONS.find(l=>l.id==id);if(!l0.s)return ready(l0,()=>start(id,m,keep,keepP,keepC));L=LESSONS.find(l=>l.id==id);mode=m;if(tab=='all')sec='steps';uncolor(L);for(const[i,c,v]of keepC||[])if(L.s[i])paint(i,c,v);ops=keep||[];rs=[];at=ops.length;if(!keepP)leave();flash=null;lock=false;token++;$('#lname').textContent=duel?`${L.name}: اللاعب ${duel.r.length?'التاني':'الأول'}`:L.name;$('#mem').setAttribute('aria-pressed',mode=='memory');$('#mem').hidden=!!P;T.clear();$('#paper').style.background=L.bg||'';zoom(1,0,0,0);$('#who').hidden=!P;$('#pop').innerHTML='';view('play');fit();step()};
+const start=(id,m,keep,keepP,keepC)=>{const l0=LESSONS.find(l=>l.id==id);if(!l0.s)return ready(l0,()=>start(id,m,keep,keepP,keepC));L=LESSONS.find(l=>l.id==id);mode=m;if(tab=='all')sec='steps';uncolor(L);for(const[i,c,v]of keepC||[])if(L.s[i])paint(i,c,v);ops=keep||[];rs=[];at=ops.length;if(!keepP)leave();flash=null;lock=false;token++;$('#lname').textContent=duel?`${L.name}: اللاعب ${duel.r.length?'التاني':'الأول'}`:L.name;$('#mem').setAttribute('aria-pressed',mode=='memory');$('#mem').hidden=!!P;T.clear();$('#paper').style.background=L.bg||'';pid=null;cancelAnimationFrame(zg);zt=null;zoom(1,0,0,0);zui();sharp();$('#who').hidden=!P;$('#pop').innerHTML='';view('play');fit();step()};
 const record=(sc)=>{const b=db.best[L.id],t=dayNo();if(!b||sc>=b.s)db.best[L.id]={s:sc,img:shot(L,ops,280,'image/jpeg',.82).url};db.log=[...db.log,sc].slice(-60);if(!db.days.includes(t))db.days=[...db.days,t].slice(-400);save()};
 const finish=()=>{lock=true;const my=token;setTimeout(()=>{if(my!=token)return;const sc=score(),big=shot(L,ops,900);
  [523,659,784,1046].forEach((f,i)=>beep(f,i*.09,.25));
