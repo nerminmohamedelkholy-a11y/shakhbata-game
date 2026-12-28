@@ -17,10 +17,11 @@ const inkOf=(()=>{const M=new Map,T=160;
  return(c,k,col)=>{if(!k||k==4||k==8)return col;const id=k+col;if(!M.has(id)){if(M.size>60)M.clear();M.set(id,make(k,col))}return c.createPattern(M.get(id),'repeat')}})();
 /* خط واحد على أي canvas؛ solid = لون واحد من غير ملمس، للقياس */
 const nib=(a,b,w)=>w*(.35+.75*Math.abs(Math.sin(Math.atan2(b[1]-a[1],b[0]-a[0])+Math.PI/4)));
-const paintStroke=(c,p,col,solid)=>{if(!p.length)return;const k=p[0][3]||0;c.save();c.lineCap=c.lineJoin='round';
+const paintStroke=(c,p,col,solid,from=1,to=p.length)=>{if(!p.length)return;const k=p[0][3]||0;c.save();c.lineCap=c.lineJoin='round';
  if(k==9)c.globalCompositeOperation='destination-out';c.fillStyle=c.strokeStyle=solid||k==9?col:inkOf(c,k,col);
  if(k==8){c.beginPath();for(const q of p)c.lineTo(q[0],q[1]);c.closePath();c.fill();c.restore();return}
- const run=m=>{for(let i=Math.min(1,p.length-1);i<p.length;i++){const a=p[Math.max(0,i-1)],b=p[i];let w=(Math.abs(a[2])+Math.abs(b[2]))/2||12;if(k==4)w=nib(a,b,w);c.lineWidth=w*m;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0]+.1,b[1]);c.stroke()}};
+ /* منحنى متصل: كل حتة بتبدأ من نص المسافة وبتخلص في نص اللي بعدها، والعرض بيتغير بالراحة */
+ const run=m=>{const n=p.length;if(n==1){c.lineWidth=(Math.abs(p[0][2])||12)*m;c.beginPath();c.moveTo(p[0][0],p[0][1]);c.lineTo(p[0][0]+.1,p[0][1]);c.stroke();return}let x=p[0][0],y=p[0][1];if(from>1){x=(p[from-2][0]+p[from-1][0])/2;y=(p[from-2][1]+p[from-1][1])/2}for(let i=from;i<to;i++){const a=p[i-1],b=p[i],e=i==n-1,X=e?b[0]:(a[0]+b[0])/2,Y=e?b[1]:(a[1]+b[1])/2;let w=(Math.abs(a[2])+Math.abs(b[2]))/2||12;if(k==4)w=nib(a,b,w);c.lineWidth=w*m;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(a[0],a[1],X+.01,Y);c.stroke();x=X;y=Y}};
  run(1);if(k==5&&!solid){c.globalAlpha=.8;c.fillStyle=c.strokeStyle=col;run(.62)}c.restore()};
 /* خريطة المسافات: كل نقطة بعيدة قد إيه عن حدود المساحة، موجب جوه وسالب بره */
 const fieldOf=(()=>{const N=600,cv=document.createElement('canvas');cv.width=cv.height=N;const c=cv.getContext('2d',{willReadFrequently:true});
@@ -42,3 +43,7 @@ const grade=(()=>{const N=300,cv=document.createElement('canvas');cv.width=cv.he
   if(cells)for(const q of cells)q[2]=a[((q[1]>>1)*N+(q[0]>>1))*4+3]>=110?1:0;
   const cov=R?1-M/R:strokes.length?1:0;return{cov,out:O/((s.area+s.edge)/4)}}})();
 const mulOf=i=>2**((i-12)/9);
+
+/* تنعيم الخط: كل نقطة بتبقى متوسط اللي قبلها واللي بعدها بنفس القدر، فالخط بينعم ورا الإيد من غير ما يتأخر عنها ولا يتزحلق. بنمرّر منحنى مش متوسط بس، عشان الدواير ما تصغرش. sg = قوة التنعيم بوحدات اللوحة */
+const STEP=2;
+const soften=(out,src,sg)=>{const n=src.length,W=Math.ceil(sg*2.2/STEP);for(let j=Math.max(0,n-1-W-(n-(out.n0||0)));j<n;j++){const w=Math.min(W,j,n-1-j);let A=0,B=0,C=0;for(let i=-w;i<=w;i++){const g=Math.exp(-.5*(i*STEP/sg)**2);A+=g;B+=g*i*i;C+=g*i**4}const D=A*C-B*B,k=.75*Math.max(0,(w/W-.4)/.6)/* الأطراف القصيرة: متوسط عادي، أنعم */;let X=0,Y=0,Z=0;for(let i=-w;i<=w;i++){const q=src[j+i],g=Math.exp(-.5*(i*STEP/sg)**2),h=k?g*((C-B*i*i)/D*k+(1-k)/A):g/A;X+=q[0]*h;Y+=q[1]*h;Z+=q[2]*g/A}out[j]=[+X.toFixed(2),+Y.toFixed(2),+Z.toFixed(2),src[j][3]]}out.n0=n;return Math.max(0,n-W)};
