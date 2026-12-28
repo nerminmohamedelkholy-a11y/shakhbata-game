@@ -98,7 +98,7 @@ let zr=0,zg=0,zt=null,zf=0;
 const zdraw=()=>{zr=0;$('#paper').style.transform=Z.k==1&&!Z.x&&!Z.y&&!Z.r?'':`translate(${Z.x}px,${Z.y}px) rotate(${Z.r}rad) scale(${Z.k})`};
 const zui=()=>{const on=Z.k!=1||!!Z.x||!!Z.y||!!Z.r,k=(zt||Z).k;$('#play').classList.toggle('zm',on);$('#fitb').textContent=pc(k*100);$('#fitb').disabled=!on;$('#zo').disabled=k<=1.01;$('#zi').disabled=k>=4.99;$('#paper').style.setProperty('--k',Z.k)};
 const zoom=(k,x,y,r)=>{Z.k=clamp(k,.7,5);Z.x=x;Z.y=y;Z.r=r;$('#paper').style.willChange='transform';zr||=requestAnimationFrame(zdraw)};
-const sharp=()=>{clearTimeout(zf);zf=setTimeout(()=>{if(pid===null&&!zt&&gz!=1){$('#paper').style.willChange='';fit(true)}else sharp()},260)};
+const sharp=()=>{clearTimeout(zf);zf=setTimeout(()=>{if(pid===null&&!zt&&g2?.m!='z'){$('#paper').style.willChange='';fit(true)}else sharp()},260)};
 const stopGlide=()=>{if(!zt)return;cancelAnimationFrame(zg);zt=null;px=cv.offsetWidth*Z.k;zui();sharp()};
 const glide=(k,x,y,r=0)=>{cancelAnimationFrame(zg);const a={...Z},t0=performance.now(),D=calm?1:240;zt={k,x,y,r};zui();const go=t=>{if(!zt)return;const u=clamp((t-t0)/D,0,1),e=1-(1-u)**3,m=(p,q)=>p+(q-p)*e;
  /* المركز يتحرك مع التكبير بنفس النسبة عشان الورقة ما تتزحلقش */const n=a.k*(k/a.k)**e,f=Math.abs(k-a.k)<.01?e:(n-a.k)/(k-a.k);zoom(n,a.x+(x-a.x)*f,a.y+(y-a.y)*f,m(a.r,r));if(u<1)zg=requestAnimationFrame(go);else{zt=null;zoom(k,x,y,r);px=cv.offsetWidth*k;zui();sharp()}};zg=requestAnimationFrame(go)};
@@ -111,22 +111,29 @@ const zstep=d=>{if(pid!==null)return;const z=zt||Z,V=[1,1.5,2,3,4,5],k=d>0?V.fin
 const follow=()=>{const z=zt||Z;if(z.k<1.05||!L?.s[at])return;const p=aim(),w=cv.offsetWidth*z.k/600,X=(p[0]-300)*w,Y=(p[1]-300)*w,c=Math.cos(z.r),n=Math.sin(z.r),b=stage.getBoundingClientRect();if(Math.abs(X*c-Y*n+z.x)>b.width*.38||Math.abs(X*n+Y*c+z.y)>b.height*.38)glide(z.k,...look(p,z.k,z.r),z.r)};
 /* نكبّر/نلف حوالين نقطة على الشاشة */
 const about=(ax,ay,bx,by,dk,dr)=>{const[cx,cy]=mid(),k=clamp(Z.k*dk,.7,5),q=k/Z.k,c=Math.cos(dr)*q,s=Math.sin(dr)*q,vx=cx+Z.x-ax,vy=cy+Z.y-ay;zoom(k,bx+vx*c-vy*s-cx,by+vx*s+vy*c-cy,Z.r+dr)};
-/* كف الإيد: لمسة عريضة، أو أي لمسة والقلم مستخدم قريب. دي ما بترسمش */
-const wide=e=>Math.max(e.width||0,e.height||0),palm=e=>e.pointerType=='touch'&&(wide(e)>75||Date.now()-penAt<6e4&&penAt>0);
 /* لمسة من غير حركة مش رسم، إلا لو على حتة صغيرة زي نقطة العين */
 const now=()=>cur,moved=()=>cur&&(cur.touch?cur.far>9:true),dotOk=(s,p)=>{if(s.t!='f')return false;const d=fd(s,p[0],p[1]);return d>0&&d<14};
 const drop=()=>{if(!cur)return;log('u');rs=rs0||[];cur=null;pid=null;wet();ask()};
-const T=new Map,born=new Map;let penAt=0,downAt=0,gz=null,tapN=0,tapAt=0,tapW=0,rs0=null;
-const settle=()=>{gz=null;if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sharp()}};
-stage.addEventListener('pointerdown',e=>{if(e.pointerType!='touch'||wide(e)>(Date.now()-penAt<6e4?100:140))return;/* لمسة تانية والخط ماشي فعلًا = إيد ساندة. لو الأولى لسه واقفة يبقى الصباعين داخلين يكبّروا الورقة */if(pid!==null&&pid!==e.pointerId&&cur&&cur.far>(cur.touch?60:0)&&Date.now()-downAt>220||Date.now()-penAt<250)return;stopGlide();born.set(e.pointerId,Date.now());if(!T.size){tapAt=Date.now();tapN=0;tapW=0}tapW=Math.max(tapW,wide(e));tapN=Math.max(tapN,T.size+1);T.set(e.pointerId,[e.clientX,e.clientY]);gz=null;if(T.size==2&&(pid===null||T.has(pid))){/* أول صباع كان بداية لمستين مش رسم */if(cur){log('u');rs=rs0||[];cur=null;wet()}cur=null;pid=null;ask()}});
-addEventListener('pointermove',e=>{if(!T.has(e.pointerId))return;const o=[...T.values()].slice(0,2),n=[e.clientX,e.clientY];if(T.size>1&&pid===null){/* تكبير مقصود بس: الصباعين لازم يبعدوا أو يتحركوا بجد */if(gz!=1){gz??=o.map(q=>[...q]);T.set(e.pointerId,n);const[c,d]=[...T.values()],[a,b]=gz,l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]);if(Math.abs(m-l)>Math.max(22,l*.12)||Math.hypot(a[0]+b[0]-c[0]-d[0],a[1]+b[1]-c[1]-d[1])/2>22){gz=1;stopGlide()}return}const[a,b]=o;T.set(e.pointerId,n);const[c,d]=[...T.values()],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]),dr=Math.atan2(d[1]-c[1],d[0]-c[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);about((a[0]+b[0])/2,(a[1]+b[1])/2,(c[0]+d[0])/2,(c[1]+d[1])/2,m/l,Math.atan2(Math.sin(dr),Math.cos(dr)))}else T.set(e.pointerId,n)});
-for(const t of['pointerup','pointercancel'])addEventListener(t,e=>{if(!T.delete(e.pointerId))return;if(T.size==1)settle();
- /* زي برامج الرسم: لمسة بصباعين رجوع، وبتلاتة إعادة */if(!T.size&&tapN>1){const ok=t=='pointerup'&&gz!=1&&Date.now()-tapAt<380&&tapN<4&&tapW<75,b=$(tapN==2?'#undo':'#redo');if(ok&&!b.disabled){b.click();pop(tapN==2?'رجوع':'إعادة',300,60)}tapN=0}});
+let penAt=0,downAt=0,rs0=null;
+const settle=()=>{if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sharp()}};
+/* ---- الصوابع ----
+ القاعدة: صباع واحد يرسم. صباعين = زوم وتحريك لو اتحركوا، ورجوع لو لمسة سريعة. تلاتة = إعادة.
+ العدد بييجي من المتصفح مع كل لمسة، فمفيش صباع بيضيع. m: z زوم، x متساب لحد ما الإيد كلها تترفع */
+let g2=null;const busy=()=>!!g2&&g2.n>1;
+const fing=e=>[...e.touches].filter(t=>t.touchType!='stylus'&&stage.contains(t.target)),two=f=>f.slice(0,2).map(t=>[t.identifier,t.clientX,t.clientY]);
+const tstart=e=>{const f=fing(e);if(!f.length)return;if(!g2)g2={n:0,m:'',t:Date.now(),b:null};if(g2.m=='x')return;
+ /* القلم أو الخط شغال بجد: الإيد ساندة */if(cur&&(!cur.touch||f.length>1&&cur.far>60&&Date.now()-downAt>350)){g2.m='x';return}
+ g2.n=Math.max(g2.n,f.length);if(f.length>1){drop();pid=null;g2.b=two(f);if(g2.m!='z')g2.s=g2.b}};
+const tmove=e=>{if(!g2||g2.m=='x'||!g2.b)return;const f=fing(e);if(f.length<2)return;const at=i=>f.find(t=>t.identifier==i),p=at(g2.b[0][0]),q=at(g2.b[1][0]);if(!p||!q){g2.b=two(f);return}
+ const v=g2.m=='z'?g2.b:g2.s,[a,b]=v.map(k=>[k[1],k[2]]),c=[p.clientX,p.clientY],d=[q.clientX,q.clientY],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,m=Math.hypot(d[0]-c[0],d[1]-c[1]),now2=[[p.identifier,...c],[q.identifier,...d]];g2.mx=Math.max(g2.mx||0,Math.hypot(c[0]-g2.s[0][1],c[1]-g2.s[0][2]),Math.hypot(d[0]-g2.s[1][1],d[1]-g2.s[1][2]));
+ if(g2.m!='z'){const h=Date.now()-penAt<3e3?18:10;if(Math.abs(m-l)>h||Math.hypot(a[0]+b[0]-c[0]-d[0],a[1]+b[1]-c[1]-d[1])/2>h){stopGlide();g2.m='z';g2.b=now2;g2.z={...Z}}return}
+ const dr=Math.atan2(d[1]-c[1],d[0]-c[0])-Math.atan2(b[1]-a[1],b[0]-a[0]);g2.b=now2;about((a[0]+b[0])/2,(a[1]+b[1])/2,(c[0]+d[0])/2,(c[1]+d[1])/2,m/l,Math.atan2(Math.sin(dr),Math.cos(dr)))};
+const tend=e=>{const f=fing(e);if(g2){if(f.length>1)g2.b=two(f);else{if(g2.m=='z'){/* لمسة سريعة اتهزّت شوية = رجوع مش زوم */if(Date.now()-g2.t<300&&g2.mx<26){const z=g2.z;zoom(z.k,z.x,z.y,z.r);g2.m=''}else g2.m='x';settle()}g2.b=null}
+ if(!f.length){const g=g2;g2=null;if(e.type=='touchend'&&!g.m&&g.n>1&&g.n<4&&Date.now()-g.t<600){const b=$(g.n==2?'#undo':'#redo');if(!b.disabled){b.click();pop(g.n==2?'رجوع':'إعادة',300,60)}}}}
+ /* خط فضل معلّق بعد ما كل حاجة اترفعت */if(!e.touches.length&&pid!==null){const id=pid;setTimeout(()=>{if(pid===id)up({pointerId:id})},80)}};
+stage.addEventListener('touchstart',tstart,{passive:true});stage.addEventListener('touchmove',tmove,{passive:true});for(const t of['touchend','touchcancel'])addEventListener(t,tend,{passive:true});
 let wt=0;stage.addEventListener('wheel',e=>{e.preventDefault();if(pid!==null)return;stopGlide();about(e.clientX,e.clientY,e.clientX,e.clientY,Math.exp(-clamp(e.deltaY,-60,60)*.006),0);clearTimeout(wt);wt=setTimeout(settle,160)},{passive:false});
 $('#fitb').onclick=()=>glide(1,0,0,0);$('#zi').onclick=()=>zstep(1);$('#zo').onclick=()=>zstep(-1);
-/* المتصفح ساعات بيضيّع خبر رفع الصباع، فالزوم كان بيقف. عدد الصوابع الحقيقي هو الحكم */
-const recount=e=>{const n=[...e.touches].filter(t=>t.touchType!='stylus').length;for(const i of T.keys()){if(T.size<=n)break;T.delete(i)}if(!e.touches.length){if(gz==1)settle();gz=null;const id=pid;if(id!==null)setTimeout(()=>{if(pid===id)up({pointerId:id})},80)}};
-for(const t of['touchstart','touchend','touchcancel'])addEventListener(t,recount,{passive:true});
 let pid=null,lt=0,live=[];
 const width=(e,p,q)=>{const w=L.s[at].w||6;if(e.pointerType=='pen'&&e.pressure>0)return w*(.45+e.pressure*1.1);const v=Math.hypot(p[0]-q[0],p[1]-q[1])/Math.max(4,e.timeStamp-lt),t=w*clamp(1.18-v*.13,.68,1.18);return q[2]?q[2]*.8+t*.2:t};
 /* الأشكال الصغيرة: كام مربع ناقص عند الأطراف مش مشكلة */
@@ -143,12 +150,11 @@ for(const t of['pointermove','pointerup'])addEventListener(t,e=>{if(e.pointerTyp
 /* الصفحة نفسها ما تكبرش وإحنا بنرسم. لو كانت مكبّرة من قبل كده نسيبها ترجع */
 for(const t of['gesturestart','gesturechange','touchstart','touchmove'])$('#play').addEventListener(t,e=>{if((e.touches?.length>1||t[0]=='g')&&(visualViewport?.scale||1)<1.02&&e.cancelable)e.preventDefault()},{passive:false});
 $('#play').addEventListener('dblclick',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{if(e.pointerType=='pen')penAt=Date.now();
- /* إيد ساندة من زمان ما تمنعش الرسم ولا تدخل في التكبير */if(gz!=1)for(const i of[...T.keys()])if(i!==pid&&Date.now()-born.get(i)>900)T.delete(i);if(palm(e))return;/* القلم أو صباع جديد ياخد مكان إيد ساندة ما اتحركتش */if(pid!==null&&cur?.touch&&(e.pointerType=='pen'||!moved()&&Date.now()-downAt>900)){T.delete(pid);drop()}if(e.pointerType=='pen')T.clear();
- stopGlide();if(pid===null)downAt=Date.now();if(pid!==null||lock||!L||!L.s[at]||e.button>0||T.size||e.pointerType=='touch'&&Date.now()-penAt<4000)return;e.preventDefault();const s=L.s[at],p=pos(e);
+cv.addEventListener('pointerdown',e=>{const pen=e.pointerType=='pen',th=e.pointerType=='touch';if(pen){penAt=Date.now();if(g2)g2.m='x';if(cur?.touch)drop()}
+ /* والقلم في إيدنا الصوابع للزوم والرجوع بس */if(pid!==null||lock||!L||!L.s[at]||e.button>0||th&&(busy()||penAt&&Date.now()-penAt<6e4))return;stopGlide();downAt=Date.now();e.preventDefault();const s=L.s[at],p=pos(e);
  if(s.t=='d'){const d=Math.hypot(p[0]-s.x,p[1]-s.y),T=tol()*1.5;if(d>T){pop('أقرب للعلامة',p[0],p[1],'bad');beep(170);return showGuide()}const sc=Math.round(100*(1-.6*(d/T)**1.2));rs=[];g0={op:{i:at,x:p[0],y:p[1],sc,a:sc,c:100,q:100}};beep(520);$('#acc').textContent=pc(sc);$('#tip').textContent='تمام! ندوس على الزرار لما نخلص';nextBtn();tools();return ask()}
  pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}lt=e.timeStamp;live=[];rs0=rs;rs=[];const k=s.t=='f'?tool:tool>7?0:tool;head(k);cur=[s.t=='f'?dab(s,p,k,e):[p[0],p[1],s.w*(e.pointerType=='pen'?.6:.9),k]];cur.touch=e.pointerType=='touch';cur.far=0;cur.at=[e.clientX,e.clientY];cur.src=[cur[0]];cur.raw=[cur[0]];cur.sg=softOf(s);cur.sent=0;if(mode=='memory'){clearTimeout(hintT);const g=gd.querySelector('.g');if(g)g.style.opacity=0}ask()});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;if(cur.touch){if(wide(e)>95&&cur.far<60){T.delete(pid);return drop()}cur.far=Math.max(cur.far,Math.hypot(e.clientX-cur.at[0],e.clientY-cur.at[1]))}const s=L.s[at],ev=e.getCoalescedEvents?.()||[];
+cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;if(cur.touch)cur.far=Math.max(cur.far,Math.hypot(e.clientX-cur.at[0],e.clientY-cur.at[1]));const s=L.s[at],ev=e.getCoalescedEvents?.()||[];
  for(const v of ev.length?ev:[e]){const p=pos(v),R=cur.raw,r=R[R.length-1],S=cur.src,q=S[S.length-1],d=Math.hypot(p[0]-q[0],p[1]-q[1]);
   /* حركة الإيد زي ما هي: منها بنقيس الثبات */const lag=Math.min(.35,5/(Math.hypot(p[0]-r[0],p[1]-r[1])||1)),x=p[0]-(p[0]-r[0])*lag,y=p[1]-(p[1]-r[1])*lag;if(Math.hypot(x-r[0],y-r[1])>=1.4)R.push([x,y,0,r[3]]);
   if(d<STEP)continue;const w=s.t=='s'?width(v,p,q):0,n=d/STEP|0;for(let i=1;i<=n;i++){const t=i*STEP/d,a=[q[0]+(p[0]-q[0])*t,q[1]+(p[1]-q[1])*t,q[2]+(w-q[2])*t,q[3]];S.push(s.t=='f'?dab(s,a,q[3],v,S[S.length-1]):a)}if(s.t=='s')live.push(dist(p,G));lt=v.timeStamp}
@@ -179,7 +185,7 @@ cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 
 /* ---- تنقّل ---- */
 let rq=0;const ready=(l,f)=>{const my=++rq;$('#wt').textContent='بنجهّز الرسمة';$('#wait').showModal();loadPro(l).then(()=>{if(my==rq){$('#wait').close();f()}},()=>{if(my==rq)$('#wt').textContent='الرسمة ما اتحمّلتش. نتأكد من النت ونجرّب تاني.'})};
-const start=(id,m,keep,keepP,keepC)=>{const l0=LESSONS.find(l=>l.id==id);if(!l0.s)return ready(l0,()=>start(id,m,keep,keepP,keepC));L=LESSONS.find(l=>l.id==id);mode=m;if(tab=='all')sec='steps';uncolor(L);for(const[i,c,v]of keepC||[])if(L.s[i])paint(i,c,v);ops=keep||[];rs=[];at=ops.length;if(!keepP)leave();flash=null;lock=false;token++;$('#lname').textContent=duel?`${L.name}: اللاعب ${duel.r.length?'التاني':'الأول'}`:L.name;$('#mem').setAttribute('aria-pressed',mode=='memory');$('#mem').hidden=!!P;T.clear();$('#paper').style.background=L.bg||'';pid=null;cancelAnimationFrame(zg);zt=null;zoom(1,0,0,0);zui();sharp();$('#who').hidden=!P;$('#pop').innerHTML='';view('play');fit();step()};
+const start=(id,m,keep,keepP,keepC)=>{const l0=LESSONS.find(l=>l.id==id);if(!l0.s)return ready(l0,()=>start(id,m,keep,keepP,keepC));L=LESSONS.find(l=>l.id==id);mode=m;if(tab=='all')sec='steps';uncolor(L);for(const[i,c,v]of keepC||[])if(L.s[i])paint(i,c,v);ops=keep||[];rs=[];at=ops.length;if(!keepP)leave();flash=null;lock=false;token++;$('#lname').textContent=duel?`${L.name}: اللاعب ${duel.r.length?'التاني':'الأول'}`:L.name;$('#mem').setAttribute('aria-pressed',mode=='memory');$('#mem').hidden=!!P;g2=null;$('#paper').style.background=L.bg||'';pid=null;cancelAnimationFrame(zg);zt=null;zoom(1,0,0,0);zui();sharp();$('#who').hidden=!P;$('#pop').innerHTML='';view('play');fit();step()};
 const record=(sc)=>{const b=db.best[L.id],t=dayNo();if(!b||sc>=b.s)db.best[L.id]={s:sc,img:shot(L,ops,280,'image/jpeg',.82).url};db.log=[...db.log,sc].slice(-60);if(!db.days.includes(t))db.days=[...db.days,t].slice(-400);save()};
 const finish=()=>{lock=true;const my=token;setTimeout(()=>{if(my!=token)return;const sc=score(),big=shot(L,ops,900);
  [523,659,784,1046].forEach((f,i)=>beep(f,i*.09,.25));
