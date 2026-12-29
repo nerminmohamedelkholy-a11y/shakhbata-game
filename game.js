@@ -122,7 +122,7 @@ const settle=()=>{if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sha
 /* ---- الصوابع ----
  القاعدة: صباع واحد يرسم. صباعين = زوم وتحريك لو اتحركوا، ورجوع لو لمسة سريعة. تلاتة = إعادة.
  العدد بييجي من المتصفح مع كل لمسة، فمفيش صباع بيضيع. m: z زوم، x متساب لحد ما الإيد كلها تترفع */
-let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v29\n'+d.L.join('\n')};
+let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v30\n'+d.L.join('\n')};
 if(DBG){dbg(navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90));addEventListener('error',e=>dbg('ERR '+e.message))}
 const busy=()=>!!g2&&g2.n>1;
 const fing=e=>Array.from(e.touches).filter(t=>t.touchType!='stylus'&&stage.contains(t.target)&&!palms.has(t.identifier)),two=f=>f.slice(0,2).map(t=>[t.identifier,t.clientX,t.clientY]);
@@ -143,7 +143,7 @@ stage.addEventListener('touchstart',tstart,{passive:true});stage.addEventListene
 let wt=0;stage.addEventListener('wheel',e=>{e.preventDefault();if(pid!==null)return;stopGlide();about(e.clientX,e.clientY,e.clientX,e.clientY,Math.exp(-clamp(e.deltaY,-60,60)*.006),0);clearTimeout(wt);wt=setTimeout(settle,160)},{passive:false});
 $('#fitb').onclick=()=>glide(1,0,0,0);$('#zi').onclick=()=>zstep(1);$('#zo').onclick=()=>zstep(-1);
 let pid=null,lt=0,live=[];
-const width=(e,p,q)=>{const w=L.s[at].w||6;if(e.pointerType=='pen'&&e.pressure>0)return w*(.45+e.pressure*1.1);const v=Math.hypot(p[0]-q[0],p[1]-q[1])/Math.max(4,e.timeStamp-lt),t=w*clamp(1.18-v*.13,.68,1.18);return q[2]?q[2]*.8+t*.2:t};
+const width=()=>L.s[at].w||6;/* سمك ثابت: لا ضغط القلم ولا السرعة بيغيّروه */
 /* الأشكال الصغيرة: كام مربع ناقص عند الأطراف مش مشكلة */
 /* نقيس اللي اترسم فعلًا، ونكمّل لوحدنا بس لو المساحة اتملت ومفيش بقع بره */
 const SPILL=.14;let gt=0,gw=140;
@@ -174,7 +174,7 @@ const softOf=s=>{let z;if(s.t=='f')z=Math.sqrt(fieldOf(s).area)*.34;else{let a=1
 /* لباقي اللاعبين: نبعت النقط بعد ما تنعم */
 const send=n=>{for(;cur&&cur.sent<n;)tok(cur[cur.sent++])};
 /* نقطة تلوين: كل أداة ليها عرضها */
-const dab=(s,p,k,e,q)=>{if(k==8)return[p[0],p[1],0,8];const m=mulOf(size[k==9?1:0])*(e.pointerType=='pen'&&e.pressure>0?.55+e.pressure*.9:1);if(k==9)return[p[0],p[1],Math.max(8,fieldOf(s).bw*.45)*m,9];return[p[0],p[1],fillW(s,p[0],p[1],m,q),k]};
+const dab=(s,p,k,e,q)=>{if(k==8)return[p[0],p[1],0,8];const m=mulOf(size[k==9?1:0]);if(k==9)return[p[0],p[1],Math.max(8,fieldOf(s).bw*.45)*m,9];return[p[0],p[1],fillW(s,p[0],p[1],m,q),k]};
 /* دواير حوالين البقع اللي لسه ناقصة */
 const rest=f=>{const g=$('#lf');if(!g)return;const l=cells.filter(c=>!c[2]),end=pend.length>0&&g0?.cov>.985;const ck=gd.querySelector('.g');if(ck&&mode!='memory')ck.style.opacity=pend.length&&g0?.cov>.995?0:1;if(end){g.innerHTML='';return}if(!pend.length||!f&&l.length>cells.length*.3){g.innerHTML='';return}const q=[];for(const c of l){const n=q.find(k=>Math.hypot(k[0]-c[0],k[1]-c[1])<44);n?n[2]++:q.push([c[0],c[1],1])}
  g.innerHTML=q.sort((a,b)=>b[2]-a[2]).slice(0,7).map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="22" fill="none" stroke="#fff" stroke-width="6"/><circle cx="${c[0]}" cy="${c[1]}" r="22" fill="none" stroke="#e4607b" stroke-width="3"/>`).join('')};
