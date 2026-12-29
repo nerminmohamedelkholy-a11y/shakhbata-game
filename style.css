@@ -139,6 +139,7 @@ dialog{border:0;background:none;color:var(--ink);padding:42px 40px 30px;width:mi
 .rope b,.rope span{display:block}.rope button[aria-pressed=true]:nth-of-type(n){transform:scale(1.13);z-index:2;filter:drop-shadow(0 7px 7px rgba(74,43,24,.25))}.rope button:nth-of-type(n):active{transform:scale(1.06)}
 .tab>span,#nav img{transition:transform .28s cubic-bezier(.34,1.56,.64,1);display:inline-block}#nav img{display:block}.tab[aria-pressed=true]>span{transform:scale(1.12)}#nav [aria-current=page] img{transform:scale(1.13)}
 .say{margin-top:16px}
+.avg .it{padding:9%}
 
 @supports not (color:light-dark(red,red)){/* الألوان والمقاسات من tokens.json */
 :root{color-scheme:light;--ring:3.0px 0.0px 0 #4a2b18,2.9px 0.9px 0 #4a2b18,2.4px 1.8px 0 #4a2b18,1.8px 2.4px 0 #4a2b18,0.9px 2.9px 0 #4a2b18,0.0px 3.0px 0 #4a2b18,-0.9px 2.9px 0 #4a2b18,-1.8px 2.4px 0 #4a2b18,-2.4px 1.8px 0 #4a2b18,-2.9px 0.9px 0 #4a2b18,-3.0px 0.0px 0 #4a2b18,-2.9px -0.9px 0 #4a2b18,-2.4px -1.8px 0 #4a2b18,-1.8px -2.4px 0 #4a2b18,-0.9px -2.9px 0 #4a2b18,-0.0px -3.0px 0 #4a2b18,0.9px -2.9px 0 #4a2b18,1.8px -2.4px 0 #4a2b18,2.4px -1.8px 0 #4a2b18,2.9px -0.9px 0 #4a2b18,0 5px 0 #4a2b18;--ink:#4a2b18;--soft:#7a5236;--cream:#fff8e7;--paper:#fffcf4;--coral:#ff7648;--coralD:#c94d28;--gold:#ffd24c;--goldD:#d29818;--lime:#6ec045;--limeD:#4a9129;--sky:#7ccff2;--line:#e5d3b3;--red:#c94d28;--card:#fff8e7;--rail:#f3e3c6;--sh:0 8px 20px rgba(74,43,24,.14);--disp:"Baloo Bhaijaan 2",Cairo,Tahoma,sans-serif}
@@ -281,4 +282,5 @@ dialog{border:0;background:none;color:var(--ink);padding:42px 40px 30px;width:mi
 .rope b,.rope span{display:block}.rope button[aria-pressed=true]:nth-of-type(n){transform:scale(1.13);z-index:2;filter:drop-shadow(0 7px 7px rgba(74,43,24,.25))}.rope button:nth-of-type(n):active{transform:scale(1.06)}
 .tab>span,#nav img{transition:transform .28s cubic-bezier(.34,1.56,.64,1);display:inline-block}#nav img{display:block}.tab[aria-pressed=true]>span{transform:scale(1.12)}#nav [aria-current=page] img{transform:scale(1.13)}
 .say{margin-top:16px}
+.avg .it{padding:9%}
 }
