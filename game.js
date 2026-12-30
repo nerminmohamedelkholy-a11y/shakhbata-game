@@ -122,7 +122,7 @@ const settle=()=>{if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sha
 /* ---- الصوابع ----
  القاعدة: صباع واحد يرسم. صباعين = زوم وتحريك لو اتحركوا، ورجوع لو لمسة سريعة. تلاتة = إعادة.
  العدد بييجي من المتصفح مع كل لمسة، فمفيش صباع بيضيع. m: z زوم، x متساب لحد ما الإيد كلها تترفع */
-let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v32\n'+d.L.join('\n')};
+let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v33\n'+d.L.join('\n')};
 if(DBG){dbg(navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90));addEventListener('error',e=>dbg('ERR '+e.message))}
 const busy=()=>!!g2&&g2.n>1;
 const fing=e=>Array.from(e.touches).filter(t=>t.touchType!='stylus'&&stage.contains(t.target)&&!palms.has(t.identifier)),two=f=>f.slice(0,2).map(t=>[t.identifier,t.clientX,t.clientY]);
@@ -214,7 +214,7 @@ const replay=()=>{if(!last)return;if(last.cb)return CB.replay();const my=++token
 /* ---- الشاشات: دخول، رئيسية، أفاتار، معرض الرسم، معرض التلوين، رسوماتي، مستوانا ---- */
 let cat='',ccat='',ch='';db.cbn??={};
 const FIRST=['teacup','jelly','ramen','whale','icecream','kite','sheep','fanous','horse'],ALL=[...FIRST.map(i=>LESSONS.find(l=>l.id==i)),...LESSONS.filter(l=>!FIRST.includes(l.id))];
-const SEC=[['','الكل','on'],['food','أكل','yellow'],['egypt','مصر','coral'],['days','مناسبات','purple'],['cute','كيوت','green']],CSEC=[['','الكل','on'],['1','سهل','green'],['2','متوسط','yellow'],['3','صعب أوي','coral']];
+const SEC=[['','الكل','on'],['food','أكل','yellow'],['egypt','مصر','coral'],['days','مناسبات','purple'],['cute','كيوت','green']],CATN={winter:'شتويات',fantasy:'فانتازيا',beauty:'جمالات',happiness:'انبساط',relax:'روقان',mystery:'فزّورة',pixel:'بيكسلات',animals:'جنينة الحيوانات',mandalas:'ماندالات',interiors:'ديكورات',nature:'خضرة ومية',birds:'عصافير',flowers:'ورد وفل',characters:'كاراكترات',food:'أكيلة',dragons:'تنانين',hobbies:'مزاجات'},/* الكاتوجري يظهر أول ما يبقى فيه لوحة */CSEC=[['','الكل','on'],...Object.entries(CATN).filter(([k])=>CBN.some(q=>q.c.includes(k))).map(([k,n],i)=>[k,n,['purple','coral','pink','yellow','green'][i%5]])];
 const EXTRA={fanous:['days','egypt'],doll:['egypt'],teacup:['cute'],koshari:['food','egypt'],tea:['food','egypt'],icecream:['food','cute']},inCat=(l,k)=>!k||(EXTRA[l.id]||[{kawaii:'food',food:'food',folk:'egypt',egypt:'egypt',days:'days'}[l.c]||'cute']).includes(k);
 const tabsUI=(el,a,k)=>{$(el).innerHTML=a.map(([i,n,c])=>`<button data-k="${i}" class="tab t-${c}" aria-pressed="${i==k}"><span>${n}</span></button>`).join('')};
 const card=l=>{const b=db.best[l.id];return`<button class="les card" data-go="${l.id}"><span class="pic" style="background:${BG[l.id]}"><img loading="lazy" src="${b?b.img:l.img}" alt=""></span><b>${l.name}</b>${b?`<span class="sts" role="img" aria-label="${starsOf(b.s)} من 3 نجوم">${starI(starsOf(b.s))}</span>`:'<small>لسه ماترسمتش</small>'}</button>`};
@@ -223,7 +223,7 @@ const ccard=q=>{const k=cState(q);return`<button class="card cb" data-cb="${q.id
 const say=()=>{const m=$('#chm');m.hidden=!ch;m.textContent={memory:'نختار رسمة. الخط هيظهر شوية ويختفي، ونكمّل من الذاكرة',duel:'نختار رسمة. كل لاعب يرسمها، والأدق يكسب'}[ch]||'';for(const b of $('#chs').querySelectorAll('[data-ch]'))b.setAttribute('aria-pressed',b.dataset.ch==ch)};
 const avImg=(bg=1)=>AVA.svg(db.av?.v==2?db.av:AVA.fix(db.av),bg);
 const list=()=>{tabsUI('#chips',SEC,cat);$('#courses').innerHTML=ALL.filter(l=>inCat(l,cat)).map(card).join('');say()};
-const clist=()=>{tabsUI('#ctabs',CSEC,ccat);$('#cgrid').innerHTML=CBN.filter(q=>!ccat||q.lv==ccat).map(ccard).join('');const A=CBN.filter(q=>q.a),d=A[dayNo()%A.length];$('#cday').dataset.cb=d.id;$('#cdi').src=`cbn/${d.id}${d.a||cState(d)==1?'-c':''}.webp`};
+const clist=()=>{const sl=$('#ctabs').scrollLeft;tabsUI('#ctabs',CSEC,ccat);$('#ctabs').scrollLeft=sl;$('#cgrid').innerHTML=CBN.filter(q=>!ccat||q.c.includes(ccat)).map(ccard).join('');const A=CBN.filter(q=>q.a),d=A[dayNo()%A.length];$('#cday').dataset.cb=d.id;$('#cdi').src=`cbn/${d.id}${d.a||cState(d)==1?'-c':''}.webp`};
 const mine=()=>{const h=CBN.filter(q=>cState(q)).map(ccard).join('')+ALL.filter(l=>db.best[l.id]).map(card).join('');$('#mgrid').innerHTML=h;$('#none').hidden=!!h};
 const level=()=>{const b=Object.values(db.best),lg=db.log.slice(-12);$('#lav').innerHTML=avImg();$('#lva').textContent=lg.length?pc(avg(lg)):'—';$('#lvd').textContent=ar(LESSONS.filter(l=>db.best[l.id]).length);$('#lvn').textContent=ar(LESSONS.length);{const n=CBN.filter(q=>cState(q)==1).length;$('#lvc').parentNode.hidden=!n;$('#lvc').textContent=ar(n)}$('#lvm').textContent=ar(CBN.length);$('#lvst').textContent=ar(b.reduce((a,x)=>a+starsOf(x.s),0));
  $('#bars').innerHTML=lg.map(v=>`<i style="height:${Math.max(4,v*.78)}%"><span>${ar(v)}</span></i>`).join('');$('#bars').hidden=!lg.length;$('#bn').textContent=lg.length?'الأحدث على الشمال':'أول رسمة هتبدأ الرسم البياني هنا.'};
@@ -233,7 +233,7 @@ const home=(v='sec')=>{leave();uncolor(L);palOpen(false);L=null;duel=null;token+
 $('#nav').onclick=e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)};
 $('#s1').onclick=$('#na').onclick=()=>{ch='';go('sec')};$('#s2').onclick=()=>go('cbn');$('#bk').onclick=()=>{ch='';go('home')};$('#cbk').onclick=()=>go('home');
 $('#chips').onclick=e=>{const b=e.target.closest('[data-k]');if(b){cat=b.dataset.k;list();$('#chips [aria-pressed=true]').focus({preventScroll:true})}};
-$('#ctabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){ccat=b.dataset.k;clist();$('#ctabs [aria-pressed=true]').focus({preventScroll:true})}};
+$('#ctabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b){ccat=b.dataset.k;clist();$('#ctabs [aria-pressed=true]').focus({preventScroll:true});$('#ctabs [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'center',behavior:calm?'auto':'smooth'})}};
 $('#live').hidden=true;$('#chs').onclick=e=>{const b=e.target.closest('[data-ch]');if(!b)return;if(b.dataset.ch=='duel'&&!$('#live').hidden&&ch!='duel'){tick();return $('#two').showModal()}ch=ch==b.dataset.ch?'':b.dataset.ch;say()};
 $('#twd').onclick=()=>{$('#two').close();ch='duel';say()};$('#twc').onclick=()=>$('#two').close();
 /* بحث واحد في القسمين */

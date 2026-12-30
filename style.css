@@ -141,7 +141,7 @@ dialog{border:0;background:none;color:var(--ink);padding:42px 40px 30px;width:mi
 .say{margin-top:16px}
 .avg .it{padding:9%}
 
-#ctabs .t-coral{flex:1.3}
+#ctabs{overflow-x:auto;scrollbar-width:none;height:auto;padding-block:12px 30px;margin-block:-12px -34px;margin-inline:30px;padding-inline:14px}#ctabs::-webkit-scrollbar{display:none}#ctabs .tab{flex:none;padding-inline:22px;white-space:nowrap}
 
 @supports not (color:light-dark(red,red)){/* الألوان والمقاسات من tokens.json */
 :root{color-scheme:light;--ring:3.0px 0.0px 0 #4a2b18,2.9px 0.9px 0 #4a2b18,2.4px 1.8px 0 #4a2b18,1.8px 2.4px 0 #4a2b18,0.9px 2.9px 0 #4a2b18,0.0px 3.0px 0 #4a2b18,-0.9px 2.9px 0 #4a2b18,-1.8px 2.4px 0 #4a2b18,-2.4px 1.8px 0 #4a2b18,-2.9px 0.9px 0 #4a2b18,-3.0px 0.0px 0 #4a2b18,-2.9px -0.9px 0 #4a2b18,-2.4px -1.8px 0 #4a2b18,-1.8px -2.4px 0 #4a2b18,-0.9px -2.9px 0 #4a2b18,-0.0px -3.0px 0 #4a2b18,0.9px -2.9px 0 #4a2b18,1.8px -2.4px 0 #4a2b18,2.4px -1.8px 0 #4a2b18,2.9px -0.9px 0 #4a2b18,0 5px 0 #4a2b18;--ink:#4a2b18;--soft:#7a5236;--cream:#fff8e7;--paper:#fffcf4;--coral:#ff7648;--coralD:#c94d28;--gold:#ffd24c;--goldD:#d29818;--lime:#6ec045;--limeD:#4a9129;--sky:#7ccff2;--line:#e5d3b3;--red:#c94d28;--card:#fff8e7;--rail:#f3e3c6;--sh:0 8px 20px rgba(74,43,24,.14);--disp:"Baloo Bhaijaan 2",Cairo,Tahoma,sans-serif}
@@ -286,5 +286,5 @@ dialog{border:0;background:none;color:var(--ink);padding:42px 40px 30px;width:mi
 .say{margin-top:16px}
 .avg .it{padding:9%}
 
-#ctabs .t-coral{flex:1.3}
+#ctabs{overflow-x:auto;scrollbar-width:none;height:auto;padding-block:12px 30px;margin-block:-12px -34px;margin-inline:30px;padding-inline:14px}#ctabs::-webkit-scrollbar{display:none}#ctabs .tab{flex:none;padding-inline:22px;white-space:nowrap}
 }
