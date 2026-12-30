@@ -122,7 +122,7 @@ const settle=()=>{if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sha
 /* ---- الصوابع ----
  القاعدة: صباع واحد يرسم. صباعين = زوم وتحريك لو اتحركوا، ورجوع لو لمسة سريعة. تلاتة = إعادة.
  العدد بييجي من المتصفح مع كل لمسة، فمفيش صباع بيضيع. m: z زوم، x متساب لحد ما الإيد كلها تترفع */
-let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v33\n'+d.L.join('\n')};
+let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v34\n'+d.L.join('\n')};
 if(DBG){dbg(navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90));addEventListener('error',e=>dbg('ERR '+e.message))}
 const busy=()=>!!g2&&g2.n>1;
 const fing=e=>Array.from(e.touches).filter(t=>t.touchType!='stylus'&&stage.contains(t.target)&&!palms.has(t.identifier)),two=f=>f.slice(0,2).map(t=>[t.identifier,t.clientX,t.clientY]);
@@ -261,15 +261,15 @@ const CB=(()=>{const S=$('#ps'),G=S.getContext('2d'),B=document.createElement('c
  const lum=c=>{const[r,g,b]=rgb(c);return r*.3+g*.59+b*.11},left=c=>q.big.filter(n=>q.it[n][0]==c&&!st.s.has(n)),kids=n=>[n,...Object.keys(q.F).filter(k=>q.F[k]==n).map(Number)];
  const msg=(t,ms=1900)=>{const m=$('#pmsg');m.textContent=t;m.classList.add('on');clearTimeout(mt);mt=setTimeout(()=>m.classList.remove('on'),ms)};
  /* الرسم على كانفاس. وقت الحركة بنعرض صورة جاهزة من الصفحة (B)، ولما الإيد تقف بنرسمها حادة. كده 1600 حتة تفضل سريعة */
- const Z=()=>q.a?14:8,INK='#2b1a12',TINT='#ffd3c4',grp=n=>q.F[n]??n;
+ const Z=()=>q.a?14:8,INK='#2b1a12',/* الأماكن المطلوبة: مربعات رمادي بمقاس ثابت على الشاشة، عشان ما تتلخبطش مع لون من الرسمة */TINT=(()=>{const t=document.createElement('canvas');t.width=t.height=16;const c=t.getContext('2d');c.fillStyle='#d8d8d8';c.fillRect(0,0,16,16);c.fillStyle='#9c9c9c';c.fillRect(0,0,8,8);c.fillRect(8,8,8,8);return G.createPattern(t,'repeat')})(),tint=u=>TINT.setTransform(new DOMMatrix().scale(.6/u)),grp=n=>q.F[n]??n;
  const shape=(c,n,px,f)=>{const i=q.it[n],p=q.p[n];if(i[0]<0){c.strokeStyle=INK;c.lineWidth=-i[0];return c.stroke(p)}const d=st.s.has(grp(n));c.fillStyle=f||(d?q.pal[i[0]]:i[0]==cur?TINT:'#fff');c.fill(p);if(!q.a){c.strokeStyle=INK;c.lineWidth=3}else if(d){c.strokeStyle=c.fillStyle;c.lineWidth=.8}else{c.strokeStyle='#7d6a5e';c.lineWidth=Math.min(1.6,1.1/px)}c.stroke(p)};
- const page=(c,px,v)=>{c.lineJoin=c.lineCap='round';const see=n=>!v||!q.b||!(q.b[n*4]>v[2]||q.b[n*4+1]>v[3]||q.b[n*4+2]<v[0]||q.b[n*4+3]<v[1]),two=q.a?[0,1]:[2];for(const t of two)for(let n=0;n<q.it.length;n++)if((t==2||st.s.has(n)==!!t)&&see(n))shape(c,n,px)};
+ const page=(c,px,v)=>{tint(c==G?px:u0);c.lineJoin=c.lineCap='round';const see=n=>!v||!q.b||!(q.b[n*4]>v[2]||q.b[n*4+1]>v[3]||q.b[n*4+2]<v[0]||q.b[n*4+3]<v[1]),two=q.a?[0,1]:[2];for(const t of two)for(let n=0;n<q.it.length;n++)if((t==2||st.s.has(n)==!!t)&&see(n))shape(c,n,px)};
  const base=()=>{B.width=1000*BS;B.height=q.h*BS;const c=B.getContext('2d');c.fillStyle='#fff';c.fillRect(0,0,B.width,B.height);c.scale(BS,BS);page(c,BS)};
  const draw=()=>{rf=0;if(!q?.p)return;const u=u0*V.k,w=W/u,h=H/u,c=(v,s,z)=>s>=z+60?z/2:clamp(v,s/2-30,z+30-s/2);V.x=c(V.x,w,1000);V.y=c(V.y,h,q.h);const x0=V.x-w/2,y0=V.y-h/2,v=[x0,y0,x0+w,y0+h],d=u*D;$('#pfit').hidden=V.k<1.03;
   G.setTransform(1,0,0,1,0,0);G.fillStyle='#fff';G.fillRect(0,0,S.width,S.height);G.setTransform(d,0,0,d,-x0*d,-y0*d);
   let few=0;if(q.b)for(let n=0;n<q.it.length&&few<260;n++)few+=q.b[n*4]<v[2]&&q.b[n*4+1]<v[3]&&q.b[n*4+2]>v[0]&&q.b[n*4+3]>v[1];
   if(move&&few>=260)G.drawImage(B,0,0,1000,q.h);else page(G,u,v);
-  if(hot){const t=performance.now()-hot.t;if(t<1650){if(Math.sin(t/88)>0)for(const k of kids(hot.n))shape(G,k,u,'#ff9d78');ask()}else hot=null}
+  if(hot){const t=performance.now()-hot.t;if(t<1650){if(Math.sin(t/88)>0)for(const k of kids(hot.n))shape(G,k,u,'#7d7d7d');ask()}else hot=null}
   G.textAlign='center';G.textBaseline='middle';let f0=0,c0='';const T=[];for(const l of q.L){const f=Math.min(l[3]*u,34);if(f<5.5||l[1]<v[0]||l[1]>v[2]||l[2]<v[1]||l[2]>v[3]||st.s.has(l[0]))continue;T.push([Math.round(f),l])}T.sort((a,b)=>a[0]-b[0]);
   G.setTransform(D,0,0,D,0,0);for(const[f,l]of T){const i=q.it[l[0]][0],C=i==cur?'#4a2b18':'#7a5c49';if(f!=f0){f0=f;G.font=`700 ${f}px "Baloo Bhaijaan 2",Cairo,sans-serif`}if(C!=c0)G.fillStyle=c0=C;G.fillText(ar(i+1),(l[1]-x0)*u,(l[2]-y0)*u+f*.06)}};
  const ask=()=>{rf||=requestAnimationFrame(draw)},go2=()=>{move=1;ask();clearTimeout(sharp);sharp=setTimeout(()=>{move=0;ask()},110)};
