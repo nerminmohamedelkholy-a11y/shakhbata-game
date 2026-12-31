@@ -122,7 +122,7 @@ const settle=()=>{if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sha
 /* ---- الصوابع ----
  القاعدة: صباع واحد يرسم. صباعين = زوم وتحريك لو اتحركوا، ورجوع لو لمسة سريعة. تلاتة = إعادة.
  العدد بييجي من المتصفح مع كل لمسة، فمفيش صباع بيضيع. m: z زوم، x متساب لحد ما الإيد كلها تترفع */
-let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v42\n'+d.L.join('\n')};
+let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v43\n'+d.L.join('\n')};
 if(DBG){dbg(navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90));addEventListener('error',e=>dbg('ERR '+e.message))}
 const busy=()=>!!g2&&g2.n>1;
 const fing=e=>Array.from(e.touches).filter(t=>t.touchType!='stylus'&&stage.contains(t.target)&&!palms.has(t.identifier)),two=f=>f.slice(0,2).map(t=>[t.identifier,t.clientX,t.clientY]);
@@ -246,7 +246,7 @@ for(const i of['#hs','#sb','#csb'])$(i).onclick=()=>{$('#q').value='';find();$('
 $('#rsb').onclick=()=>{$('#rt').textContent=last.cb?last.q.name:$('#rt').textContent;if(last.cb)$('#qs').innerHTML='';$('#det').showModal()};$('#dtc').onclick=()=>$('#det').close();
 /* الدخول: الحسابات محتاجة سيرفر، فلحد ما يجهز بنقول الحقيقة */
 const enter=()=>{db.in=1;save();db.av?go('home'):go('avatar')};$('#guest').onclick=enter;
-$('#login').addEventListener('click',e=>{const b=e.target.closest('[data-in]');if(b)$('#inm').textContent=`الدخول بحساب ${b.dataset.in} لسه بيجهز. نلعب دلوقتي من غير حساب، ورسوماتنا محفوظة على الجهاز`.replace('بحساب الإيميل','بالإيميل')});
+$('#login').addEventListener('click',e=>{const b=e.target.closest('[data-in]');if(b)$('#inm').textContent=`الدخول بحساب ${b.dataset.in} لسه بيجهز. نلعب دلوقتي من غير حساب، ورسوماتنا محفوظة على الجهاز`});
 /* ---- الأفاتار ---- */
 let avT='hair',avB='home';const AVT=[['hair','الشعر','on'],['face','الوش','yellow'],['top','اللبس','coral'],['ex','إضافات','purple'],['bg','الخلفية','green']];
 /* الشكل يظهر كامل مرة واحدة، مش طبقة طبقة */
