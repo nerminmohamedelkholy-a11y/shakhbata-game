@@ -25,7 +25,7 @@ const resample=(p,st)=>{const o=[p[0]];let c=p[0],r=st;for(let i=1;i<p.length;i+
 const turn=p=>{const q=resample(p,14);let s=0,n=0;for(let i=2;i<q.length;i++){let a=Math.atan2(q[i][1]-q[i-1][1],q[i][0]-q[i-1][0])-Math.atan2(q[i-1][1]-q[i-2][1],q[i-1][0]-q[i-2][0]);a=Math.abs(Math.atan2(Math.sin(a),Math.cos(a)));s+=a;n++}return n?s/n:0};
 
 /* ---- رسم ---- */
-const nS=l=>l.s?l.s.length:l.n;
+const nS=l=>l.s?mainN(l):l.n-(LINES[l.id]||0),mainN=l=>l.s.filter(s=>s.t!='s').length;/* الخطوط الرفيعة بتترسم لوحدها ومش محسوبة خطوات */
 const thumb=(l,anim)=>{if(l.img)return`<img src="${l.img}" alt="">`;let k=0;const f=[],n=[];for(const s of l.s){if(s.aux)continue;const dl=anim&&!calm?` class="ln" pathLength="1" style="animation-delay:${(k++*.28).toFixed(2)}s"`:'';
  if(s.t=='f')f.push(`<path d="${s.d}" fill="${s.c}"/>`);else if(s.t=='s')n.push(`<path${dl} d="${s.d}" fill="none" stroke="${s.c}" stroke-width="${s.w}" stroke-linecap="round" stroke-linejoin="round"/>`);else n.push(`<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="${s.c}"/>`)}
  return `<svg viewBox="0 0 600 600" aria-hidden="true">${f.join('')+n.join('')}</svg>`};
@@ -36,7 +36,7 @@ const inkSeg=(c,pts,col,from=1,to=pts.length)=>{if(!pts.length)return;const k=pt
 const tc=document.createElement('canvas').getContext('2d');
 const brush=(c,s,op)=>{if(op.clean){c.fillStyle=s.c;c.fill(s.p);return}if(!op.pts.some(p=>p[0]?.[3]==9)){for(const p of op.pts)paintStroke(c,p,s.c);return}
  const w=c.canvas.width;if(tc.canvas.width!=w)tc.canvas.width=tc.canvas.height=w;tc.setTransform(1,0,0,1,0,0);tc.clearRect(0,0,w,w);tc.setTransform(c.getTransform());for(const p of op.pts)paintStroke(tc,p,s.c);c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(tc.canvas,0,0);c.restore()};
-const drawInk=(c,l,op)=>{const s=l.s[op.i];if(s.t=='s')for(const p of op.pts)inkSeg(c,p,s.c);if(s.t=='d'){c.fillStyle=s.c;c.beginPath();c.arc(op.x,op.y,s.r,0,7);c.fill()}};
+const drawInk=(c,l,op)=>{const s=l.s[op.i];if(op.auto){c.strokeStyle=s.c;c.lineWidth=s.w;c.lineCap=c.lineJoin='round';return c.stroke(s.p)}if(s.t=='s')for(const p of op.pts)inkSeg(c,p,s.c);if(s.t=='d'){c.fillStyle=s.c;c.beginPath();c.arc(op.x,op.y,s.r,0,7);c.fill()}};
 const paintAll=(c,l,ops,fin)=>{if(l.names)ops=[...ops].sort((a,b)=>a.i-b.i);if(l.lay){for(const o of ops)l.s[o.i].t=='f'?brush(c,l.s[o.i],o):drawInk(c,l,o);return}for(const o of ops)if(l.s[o.i].t=='f')brush(c,l.s[o.i],o);for(const o of ops)if(l.s[o.i].t!='f'&&!(fin&&l.s[o.i].aux))drawInk(c,l,o)};
 const shot=(l,ops,px,type='image/png',q)=>{const k=document.createElement('canvas');k.width=k.height=px;const c=k.getContext('2d');c.fillStyle=l.bg||'#fffdf6';c.fillRect(0,0,px,px);c.scale(px/600,px/600);paintAll(c,l,ops,true);return{k,url:k.toDataURL(type,q)}};
 
@@ -62,18 +62,18 @@ const ask=()=>{raf||=requestAnimationFrame(frame)};
 new ResizeObserver(()=>fit()).observe(cv);
 
 const pop=(t,x,y,k='')=>{for(const q of $('#pop').querySelectorAll('b'))q.remove();const b=document.createElement('b');b.textContent=t;b.className=k;b.style.left=clamp(x/6,16,84)+'%';b.style.top=clamp(y/6,8,92)+'%';$('#pop').append(b);setTimeout(()=>b.remove(),1000)};
-const score=()=>Math.round(avg(ops.filter(o=>!o.remote&&!L.s[o.i].aux).map(o=>o.sc)));
+const score=()=>Math.round(avg(ops.filter(o=>!o.remote&&!o.auto&&!L.s[o.i].aux).map(o=>o.sc)));
 const showGuide=()=>{clearTimeout(hintT);const g=gd.querySelector('.g');if(!g)return;g.style.opacity=1;if(mode=='memory')hintT=setTimeout(()=>g.style.opacity=0,L.s[at].t=='f'?2000:1500)};
 /* لون المربعات بيبعد عن لون الخطوة نفسها */
 const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),CKS=[['#e3a5ea','#b93fc6'],['#a9d3ff','#2f7fe0'],['#a8ecc4','#17a35f']];
 /* رسومات فيها أبيض كبير على الحرف: مبيبانش على ورق أبيض، فبتفضل على ورقتها الملونة */
 const TINT=new Set('ramen croissant konafa jelly sobia omali qatayef balahsham smoothie milkshake donuts bearcake icecup pizza eish pancake roulade ringdonut cottoncandy tanoura felucca penguins snail whale kahk grandpa newyear'.split(' ')),paper=()=>TINT.has(L.id)?L.bg:'#ffffff';
 const CK=c=>{const vs=[c,paper()].map(rgb),b=CKS.map(k=>Math.min(...vs.map(v=>Math.hypot(...rgb(k[1]).map((x,i)=>x-v[i]))))),[l,d]=b[0]>130?CKS[0]:CKS[b.indexOf(Math.max(...b))];return`<defs><pattern id="ck" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 0H20V20H0Z" fill="${l}"/><path d="M0 0H10V10H0ZM10 10H20V20H10Z" fill="${d}"/></pattern></defs>`};
-let nf=0;const step=()=>{pend=[];cur=null;g0=null;cells=null;wet();if(P){pid=null;claim()}const s=L.s[at],n=L.s.length,dn=new Set(ops.map(o=>o.i));
- prog(dn.size/n);
- $('#acc').textContent=ops.some(o=>!o.remote)?pc(score()):'—';
+const lines=()=>{for(let s;(s=L.s[at])?.t=='s';){const o={i:at,auto:1};ops.push(o);bd=1;drawInk(L.lay?pl:il,L,o);if(P){P.dn[s.o]=(P.dn[s.o]||0)+1;claim()}else at++}},doneN=()=>ops.filter(o=>!o.auto).length;
+let nf=0,ask2=-1;const step=()=>{pend=[];cur=null;g0=null;cells=null;ask2=-1;warn('');wet();if(P){pid=null;claim()}lines();const s=L.s[at],n=L.s.length,m=mainN(L);
+ prog(doneN()/m);
  if(!s){gd.innerHTML='';if(P){pub();who()}if(P&&ops.length<n){$('#tip').textContent='كل الأشكال محجوزة، مستنيين الباقي يخلّص';$('#stepn').textContent='';nextBtn();return frame()}nextBtn();return finish()}
- $('#sn').textContent=s.n||L.name;$('#paper').style.background=paper();$('#tip').textContent=s.tip||(s.t=='f'?'نلوّن المساحة دي':s.t=='d'?'لمسة واحدة في المكان ده':'وخط كمان زيه');$('#swc').style.background=s.c;if(!$('#pal').hidden)pal();$('#stepn').textContent=`الخطوة ${ar(P?ops.length+1:at+1)} من ${ar(n)}`;
+ $('#sn').textContent=s.n||L.name;$('#paper').style.background=paper();$('#tip').textContent=s.tip||(s.t=='f'?'نلوّن المساحة دي':s.t=='d'?'لمسة واحدة في المكان ده':'وخط كمان زيه');$('#swc').style.background=s.c;if(!$('#pal').hidden)pal();$('#stepn').textContent=`الخطوة ${ar(doneN()+1)} من ${ar(m)}`;
  if(s.t=='s'){G=sample(s.d);const a=G[0],b=G[Math.min(4,G.length-1)],an=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   gd.innerHTML=`<g class="g"><path d="${s.d}" fill="none" stroke="url(#ck)" stroke-width="${Math.max(s.w+6,16)}" stroke-linecap="round" stroke-linejoin="round"/></g><g transform="translate(${a[0]} ${a[1]}) rotate(${an})"><circle r="15" fill="#f2452d"/><path d="M-5-6L5 0L-5 6" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></g>`}
  else if(s.t=='d')gd.innerHTML=`<g class="g"><circle cx="${s.x}" cy="${s.y}" r="${s.r+9}" fill="url(#ck)"/></g>`;
@@ -81,7 +81,7 @@ let nf=0;const step=()=>{pend=[];cur=null;g0=null;cells=null;wet();if(P){pid=nul
   fieldOf(s);cells=s.cells.map(c=>[c[0],c[1],0])}
  gd.insertAdjacentHTML('afterbegin',CK(s.c));showGuide();tools();frame();/* نجهّز مقاس الخطوة الجاية وإحنا فاضيين */clearTimeout(nf);{const l=L,n=l.s[at+1];if(n?.t=='f'&&!n.F)nf=setTimeout(()=>{if(L==l&&pid===null)fieldOf(n)},700)}if(!P)follow();if(P){pub();who()}};
 const commit=(o,x,y)=>{ops.push(o);rs=[];bd=1;if(P)P.dn[L.s[o.i].o]=(P.dn[L.s[o.i].o]||0)+1;else at++;pend=[];cur=null;const s=L.s[o.i],c=s.t=='f'?pl:il;if(s.t=='f')brush(pl,s,o);else drawInk(L.lay?pl:il,L,o);
- pop(pc(o.sc),x,y);beep(420+o.sc*4);if(o.sc>=90)beep(660+o.sc*3,.08);
+ beep(420+o.sc*4);if(o.sc>=90)beep(660+o.sc*3,.08);
  if(s.t=='s'){const f=flash={pts:o.pts,g:G,t:tol()*.42};setTimeout(()=>{if(flash==f){flash=null;ask()}},650)}
  step()};
 
@@ -122,11 +122,11 @@ const settle=()=>{if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sha
 /* ---- الصوابع ----
  القاعدة: صباع واحد يرسم. صباعين = زوم وتحريك لو اتحركوا، ورجوع لو لمسة سريعة. تلاتة = إعادة.
  العدد بييجي من المتصفح مع كل لمسة، فمفيش صباع بيضيع. m: z زوم، x متساب لحد ما الإيد كلها تترفع */
-let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v39\n'+d.L.join('\n')};
+let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v40\n'+d.L.join('\n')};
 if(DBG){dbg(navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90));addEventListener('error',e=>dbg('ERR '+e.message))}
 const busy=()=>!!g2&&g2.n>1;
 const fing=e=>Array.from(e.touches).filter(t=>t.touchType!='stylus'&&stage.contains(t.target)&&!palms.has(t.identifier)),two=f=>f.slice(0,2).map(t=>[t.identifier,t.clientX,t.clientY]);
-const tstart=e=>{const T=Date.now(),all=Array.from(e.touches),nw=Array.from(e.changedTouches||[]).map(t=>t.identifier),pen=penAt&&T-penAt<6e4;
+const tstart=e=>{const T=Date.now(),all=Array.from(e.touches),nw=Array.from(e.changedTouches||[]).map(t=>t.identifier),pen=db.inp=='p'&&penAt&&T-penAt<6e4;
  /* كل اللمسات جديدة = بداية نضيفة، مهما كان اللي قبلها */if(all.every(t=>nw.includes(t.identifier))){g2=null;palms.clear();seen.clear()}
  for(const t of all){const i=t.identifier;if(!seen.has(i))seen.set(i,T);if(t.touchType=='stylus')continue;if(nw.includes(i)?cur&&!cur.touch:pen&&T-seen.get(i)>500)palms.add(i)}
  const f=fing(e);dbg('start '+f.length+'/'+all.length+(g2?.m||''));if(!f.length)return;if(g2&&g2.m=='x'&&f.every(t=>nw.includes(t.identifier)))g2=null;if(!g2)g2={n:0,m:'',t:Date.now(),b:null};if(g2.m=='x')return;
@@ -142,7 +142,9 @@ const tend=e=>{for(const t of Array.from(e.changedTouches||[])){seen.delete(t.id
 stage.addEventListener('touchstart',tstart,{passive:true});stage.addEventListener('touchmove',tmove,{passive:true});for(const t of['touchend','touchcancel'])addEventListener(t,tend,{passive:true});
 let wt=0;stage.addEventListener('wheel',e=>{e.preventDefault();if(pid!==null)return;stopGlide();about(e.clientX,e.clientY,e.clientX,e.clientY,Math.exp(-clamp(e.deltaY,-60,60)*.006),0);clearTimeout(wt);wt=setTimeout(settle,160)},{passive:false});
 $('#fitb').onclick=()=>glide(1,0,0,0);$('#zi').onclick=()=>zstep(1);$('#zo').onclick=()=>zstep(-1);
-let pid=null,lt=0,live=[];
+let pid=null,lt=0,live=[],nud=null;
+/* نرسم بإيه: f الصباع (والقلم شغال برضه)، p القلم بس */
+const inpUI=()=>{for(const b of document.querySelectorAll('[data-inp]'))b.setAttribute('aria-pressed',b.dataset.inp==(db.inp||'f'))};inpUI();document.addEventListener('click',e=>{const b=e.target.closest('[data-inp]');if(b){db.inp=b.dataset.inp;save();inpUI()}});
 const width=()=>L.s[at].w||6;/* سمك ثابت: لا ضغط القلم ولا السرعة بيغيّروه */
 /* الأشكال الصغيرة: كام مربع ناقص عند الأطراف مش مشكلة */
 /* نقيس اللي اترسم فعلًا، ونكمّل لوحدنا بس لو المساحة اتملت ومفيش بقع بره */
@@ -150,24 +152,23 @@ const SPILL=.14;let gt=0,gw=140;
 /* الخطوة ما بتتقفلش غير لما ندوس الزرار */
 const ready2=()=>{const s=L?.s[at];if(!s||!g0)return false;return s.t=='f'?pend.length>0&&g0.cov>=(fieldOf(s).area<450?.2:.5):!!g0.op};
 const full=()=>ready2()&&(L.s[at].t!='f'||g0.cov>=(fieldOf(L.s[at]).m<6.5?.75:.88));
-const nextBtn=()=>{const s=L?.s[at],y=ready2();$('#ok').hidden=!s;$('#ok').setAttribute('aria-disabled',!y);$('#ok').classList.toggle('go',full());$('#okt').textContent=s&&ops.length+1>=L.s.length?'خلصنا':'اللي بعدها'};
-const check=()=>{const s=L.s[at];g0=grade(s,moved()?[...pend,cur]:pend,cells);gt=performance.now();$('#acc').textContent=pc(g0.cov*100);nextBtn();$('#tip').textContent=g0.out>SPILL&&g0.cov>.6?'في لون خرج بره الحدود. نمسحه بالاستيكة، أو نكمّل كده':g0.cov>.3&&steady(pend)<70?'الإيد بترعش وده بينزّل السكور. نمشي بالراحة':full()?'تمام! ندوس على الزرار لما نخلص':s.tip||'نلوّن المربعات كلها'};
+const nextBtn=()=>{const s=L?.s[at],y=ready2();$('#ok').hidden=!s;$('#ok').setAttribute('aria-disabled',!y);$('#ok').classList.toggle('go',full());$('#okt').textContent=ask2==at&&y&&!full()?'نكمّل كده':s&&doneN()+1>=mainN(L)?'خلصنا':'اللي بعدها'};
+const check=()=>{const s=L.s[at];g0=grade(s,moved()?[...pend,cur]:pend,cells);gt=performance.now();nextBtn();$('#tip').textContent=g0.out>SPILL&&g0.cov>.6?'في لون خرج بره الحدود. نمسحه بالاستيكة، أو نكمّل كده':g0.cov>.3&&steady(pend)<70?'الإيد بترعش شوية. نمشي بالراحة':full()?'تمام! ندوس على الزرار لما نخلص':s.tip||'نلوّن المربعات كلها'};
 /* خط: نقيس كل الضربات سوا */
-const checkLine=()=>{const s=L.s[at],r=pend.length?judge(pend):null;g0=r&&!r.bad&&!r.more?{op:{i:at,pts:pend,...r}}:null;$('#acc').textContent=g0?pc(r.sc):ops.some(o=>!o.remote)?pc(score()):'—';$('#tip').textContent=g0?'تمام! ندوس على الزرار لما نخلص':s.tip||'وخط كمان زيه';nextBtn();tools();ask();return r};
+const checkLine=()=>{const s=L.s[at],r=pend.length?judge(pend):null;g0=r&&!r.bad&&!r.more?{op:{i:at,pts:pend,...r}}:null;$('#tip').textContent=g0?'تمام! ندوس على الزرار لما نخلص':s.tip||'وخط كمان زيه';nextBtn();tools();ask();return r};
 for(const t of['pointermove','pointerup'])addEventListener(t,e=>{if(e.pointerType=='pen'&&pid===e.pointerId)penAt=Date.now()},true);
 /* الصفحة نفسها ما تكبرش وإحنا بنرسم. لو كانت مكبّرة من قبل كده نسيبها ترجع */
 for(const t of['gesturestart','gesturechange','touchstart','touchmove'])$('#play').addEventListener(t,e=>{if((e.touches?.length>1||t[0]=='g')&&(visualViewport?.scale||1)<1.02&&e.cancelable)e.preventDefault()},{passive:false});
 $('#play').addEventListener('dblclick',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{const pen=e.pointerType=='pen',th=e.pointerType=='touch';if(pen){penAt=Date.now();for(const i of seen.keys())palms.add(i);g2=null;if(cur?.touch)drop()}
- /* والقلم في إيدنا الصوابع للزوم والرجوع بس */if(pid!==null||lock||!L||!L.s[at]||e.button>0||th&&(busy()||penAt&&Date.now()-penAt<6e4))return;stopGlide();downAt=Date.now();e.preventDefault();const s=L.s[at],p=pos(e);
- if(s.t=='d'){const d=Math.hypot(p[0]-s.x,p[1]-s.y),T=tol()*1.5;if(d>T){pop('أقرب للعلامة',p[0],p[1],'bad');beep(170);return showGuide()}const sc=Math.round(100*(1-.6*(d/T)**1.2));rs=[];g0={op:{i:at,x:p[0],y:p[1],sc,a:sc,c:100,q:100}};beep(520);$('#acc').textContent=pc(sc);$('#tip').textContent='تمام! ندوس على الزرار لما نخلص';nextBtn();tools();return ask()}
- pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}lt=e.timeStamp;live=[];rs0=rs;rs=[];const k=s.t=='f'?tool:tool>7?0:tool;head(k);cur=[s.t=='f'?dab(s,p,k,e):[p[0],p[1],s.w*(e.pointerType=='pen'?.6:.9),k]];cur.touch=e.pointerType=='touch';cur.far=0;cur.at=[e.clientX,e.clientY];cur.src=[cur[0]];cur.raw=[cur[0]];cur.sg=softOf(s);cur.sent=0;if(mode=='memory'){clearTimeout(hintT);const g=gd.querySelector('.g');if(g)g.style.opacity=0}ask()});
-cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!cur)return;if(cur.touch)cur.far=Math.max(cur.far,Math.hypot(e.clientX-cur.at[0],e.clientY-cur.at[1]));const s=L.s[at],ev=e.getCoalescedEvents?.()||[];
+cv.addEventListener('pointerdown',e=>{const pen=e.pointerType=='pen',th=e.pointerType=='touch';if(pen){penAt=Date.now();/* أول مرة نستخدم القلم: الإيد الساندة ما ترسمش */if(!db.inp){db.inp='p';save();inpUI();pop('وضع القلم: الصوابع للتكبير والرجوع',300,60,'mid')}for(const i of seen.keys())palms.add(i);g2=null;if(cur?.touch)drop()}
+ if(!pen)nud=th&&db.inp=='p'&&Date.now()-penAt>4e3?[e.clientX,e.clientY]:null;/* في وضع القلم الصوابع للزوم والرجوع بس */if(pid!==null||lock||!L||!L.s[at]||e.button>0||th&&(busy()||db.inp=='p'))return;stopGlide();downAt=Date.now();e.preventDefault();const s=L.s[at],p=pos(e);
+ if(s.t=='d'){const d=Math.hypot(p[0]-s.x,p[1]-s.y),T=tol()*1.5;if(d>T){pop('أقرب للعلامة',p[0],p[1],'bad');beep(170);return showGuide()}const sc=Math.round(100*(1-.6*(d/T)**1.2));rs=[];g0={op:{i:at,x:p[0],y:p[1],sc,a:sc,c:100,q:100}};beep(520);$('#tip').textContent='تمام! ندوس على الزرار لما نخلص';nextBtn();tools();return ask()}
+ pid=e.pointerId;try{cv.setPointerCapture(pid)}catch{}lt=e.timeStamp;live=[];warn('');rs0=rs;rs=[];const k=s.t=='f'?tool:tool>7?0:tool;head(k);cur=[s.t=='f'?dab(s,p,k,e):[p[0],p[1],s.w*(e.pointerType=='pen'?.6:.9),k]];cur.touch=e.pointerType=='touch';cur.far=0;cur.at=[e.clientX,e.clientY];cur.src=[cur[0]];cur.raw=[cur[0]];cur.sg=softOf(s);cur.sent=0;if(mode=='memory'){clearTimeout(hintT);const g=gd.querySelector('.g');if(g)g.style.opacity=0}ask()});
+cv.addEventListener('pointermove',e=>{if(nud&&e.pointerType=='touch'&&!busy()&&Math.hypot(e.clientX-nud[0],e.clientY-nud[1])>50){nud=null;pop('وضع القلم شغال. نغيّره من زرار الفرشة',300,60,'mid')}if(e.pointerId!==pid||!cur)return;if(cur.touch)cur.far=Math.max(cur.far,Math.hypot(e.clientX-cur.at[0],e.clientY-cur.at[1]));const s=L.s[at],ev=e.getCoalescedEvents?.()||[];
  for(const v of ev.length?ev:[e]){const p=pos(v),R=cur.raw,r=R[R.length-1],S=cur.src,q=S[S.length-1],d=Math.hypot(p[0]-q[0],p[1]-q[1]);
   /* حركة الإيد زي ما هي: منها بنقيس الثبات */const lag=Math.min(.35,5/(Math.hypot(p[0]-r[0],p[1]-r[1])||1)),x=p[0]-(p[0]-r[0])*lag,y=p[1]-(p[1]-r[1])*lag;if(Math.hypot(x-r[0],y-r[1])>=1.4)R.push([x,y,0,r[3]]);
   if(d<STEP)continue;const w=s.t=='s'?width(v,p,q):0,n=d/STEP|0;for(let i=1;i<=n;i++){const t=i*STEP/d,a=[q[0]+(p[0]-q[0])*t,q[1]+(p[1]-q[1])*t,q[2]+(w-q[2])*t,q[3]];S.push(s.t=='f'?dab(s,a,q[3],v,S[S.length-1]):a)}if(s.t=='s')live.push(dist(p,G));lt=v.timeStamp}
  send(soften(cur,cur.src,cur.sg));
- if(s.t=='s'&&live.length)$('#acc').textContent=pc(100*clamp(1-(avg(live.slice(-14))/tol())**1.25,0,1));
  if(s.t=='f'&&cur[0][3]<8&&performance.now()-gt>gw){const t=performance.now();check();gw=Math.max(140,(performance.now()-t)*9)};ask()});
 /* قوة التنعيم: على قد رعشة الصباع على الشاشة، وأخف في الأشكال الصغيرة عشان ملامحها ما تضيعش */
 const softOf=s=>{let z;if(s.t=='f')z=Math.sqrt(fieldOf(s).area)*.34;else{let a=1e3,b=1e3,c=0,d=0;for(const q of G){a=Math.min(a,q[0]);b=Math.min(b,q[1]);c=Math.max(c,q[0]);d=Math.max(d,q[1])}z=Math.hypot(c-a,d-b)*.2}/* السلايدر: صفر من غير تنعيم، ومية أقوى حاجة */return clamp(z,2.5,clamp(26*600/(px||600),10,30))*(db.sm??45)/80};
@@ -175,9 +176,12 @@ const softOf=s=>{let z;if(s.t=='f')z=Math.sqrt(fieldOf(s).area)*.34;else{let a=1
 const send=n=>{for(;cur&&cur.sent<n;)tok(cur[cur.sent++])};
 /* نقطة تلوين: كل أداة ليها عرضها */
 const dab=(s,p,k,e,q)=>{if(k==8)return[p[0],p[1],0,8];const m=mulOf(size[k==9?1:0]);if(k==9)return[p[0],p[1],Math.max(8,fieldOf(s).bw*.45)*m,9];return[p[0],p[1],fillW(s,p[0],p[1],m,q),k]};
+/* تنبيه الناقص: كلام كبير فوق الورقة، والحتت الناقصة نفسها بتنوّر */
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.tray,.bar'))warn('')});
+let wnT=0;const warn=t=>{const w=$('#warn');clearTimeout(wnT);w.hidden=!t;if(!t)return;w.textContent=t;wnT=setTimeout(()=>w.hidden=true,5000)};
 /* دواير حوالين البقع اللي لسه ناقصة */
-const rest=f=>{const g=$('#lf');if(!g)return;const l=cells.filter(c=>!c[2]),end=pend.length>0&&g0?.cov>.985;const ck=gd.querySelector('.g');if(ck&&mode!='memory')ck.style.opacity=pend.length&&g0?.cov>.995?0:1;if(end){g.innerHTML='';return}if(!pend.length||!f&&l.length>cells.length*.3){g.innerHTML='';return}const q=[];for(const c of l){const n=q.find(k=>Math.hypot(k[0]-c[0],k[1]-c[1])<44);n?n[2]++:q.push([c[0],c[1],1])}
- g.innerHTML=q.sort((a,b)=>b[2]-a[2]).slice(0,7).map(c=>`<circle cx="${c[0]}" cy="${c[1]}" r="22" fill="none" stroke="#fff" stroke-width="6"/><circle cx="${c[0]}" cy="${c[1]}" r="22" fill="none" stroke="#e4607b" stroke-width="3"/>`).join('')};
+const rest=f=>{const g=$('#lf');if(!g)return;f||=ask2==at;const l=cells.filter(c=>!c[2]),end=pend.length>0&&g0?.cov>.985;const ck=gd.querySelector('.g');if(ck&&mode!='memory')ck.style.opacity=pend.length&&g0?.cov>.995?0:1;if(end){g.innerHTML='';return}if(!pend.length||!f&&l.length>cells.length*.3){g.innerHTML='';return}const q=[];for(const c of l){const n=q.find(k=>Math.hypot(k[0]-c[0],k[1]-c[1])<44);n?n[2]++:q.push([c[0],c[1],1])}
+ const h=(L.s[at].gs||10)*.7;g.innerHTML=(f?`<path class="mis" d="${l.map(c=>`M${c[0]-h} ${c[1]-h}h${2*h}v${2*h}h${-2*h}z`).join('')}"/>`:'')+q.sort((a,b)=>b[2]-a[2]).slice(0,f?l.length>cells.length*.25?0:12:7).map(f?c=>`<g class="mr" style="transform-origin:${c[0]}px ${c[1]}px"><circle cx="${c[0]}" cy="${c[1]}" r="30" fill="none" stroke="#fff" stroke-width="13"/><circle cx="${c[0]}" cy="${c[1]}" r="30" fill="none" stroke="#f2452d" stroke-width="7"/></g>`:c=>`<circle cx="${c[0]}" cy="${c[1]}" r="22" fill="none" stroke="#fff" stroke-width="6"/><circle cx="${c[0]}" cy="${c[1]}" r="22" fill="none" stroke="#e4607b" stroke-width="3"/>`).join('')};
 /* رعشة الإيد: كل نقطة بعدت قد إيه عن نص المسافة بين اللي قبلها واللي بعدها. لفّات الزجزاج نفسها مش محسوبة */
 const steady=pts=>{const v=[];for(const l0 of pts){const p=l0.raw||l0;if(p[0][3]>7)continue;const o=[];let l=null;for(const q of p)if(!l||Math.hypot(q[0]-l[0],q[1]-l[1])>=8)o.push(l=q);for(let i=2;i<o.length;i++)v.push(Math.hypot(o[i-2][0]-2*o[i-1][0]+o[i][0],o[i-2][1]-2*o[i-1][1]+o[i][1])/2)}
  if(v.length<8)return 100;v.sort((a,b)=>a-b);return Math.round(100-clamp((avg(v.slice(0,Math.ceil(v.length*.7)))-.7)*32,0,80))};
@@ -204,7 +208,7 @@ const finish=()=>{lock=true;const my=token;setTimeout(()=>{if(my!=token)return;c
  const c=$('#rc');c.width=c.height=900;{const x=c.getContext('2d');x.scale(1.5,1.5);paintAll(x,L,ops,true)}$('#rnm').textContent=L.name;
  $('#rs').textContent=mine?pc(sc):'—';$('#rst').innerHTML=starI(starsOf(sc));$('#rst').setAttribute('aria-label',`${starsOf(sc)} من 3 نجوم`);
  $('#rt').textContent=old!=null&&sc>old?'رقم جديد!':sc>=88?'إيد فنان':sc>=75?'شغل حلو':sc>=60?'ماشيين صح':'محتاجة إعادة';
- const real=ops.filter(o=>!o.remote&&!L.s[o.i].aux),ln=real.filter(o=>L.s[o.i].t=='s'),fl=real.filter(o=>L.s[o.i].t=='f');
+ const real=ops.filter(o=>!o.remote&&!o.auto&&!L.s[o.i].aux),ln=real.filter(o=>L.s[o.i].t=='s'),fl=real.filter(o=>L.s[o.i].t=='f');
  $('#qs').innerHTML=[ln.length&&['دقة الخط',avg(ln.map(o=>o.a))],['ثبات الإيد',avg([...ln,...fl].map(o=>o.q??100))],fl.length&&['جوه الحدود',avg(fl.map(o=>o.a))],fl.length&&['ملو المساحة',avg(fl.map(o=>o.c))]].filter(Boolean).map(([n,v])=>`<div><span>${n}</span><u><s style="width:${clamp(v,0,100)}%"></s></u><b>${pc(v)}</b></div>`).join('');
  view('res')},calm?200:900)};
 const replay=()=>{if(!last)return;if(last.cb)return CB.replay();const my=++token,c=$('#rc').getContext('2d'),{l,ops:o}=last;const frames=[];o.forEach((p,i)=>{if(p.pts){const n=p.pts.reduce((a,b)=>a+b.length,0),st=Math.max(4,Math.ceil(n/14));for(let k=st;k<n;k+=st)frames.push([i,k])}frames.push([i,1e9])});let f=0;
@@ -290,7 +294,7 @@ const CB=(()=>{const S=$('#ps'),G=S.getContext('2d'),B=document.createElement('c
  const at=(x,y)=>{for(let n=q.it.length-1;n>=0;n--)if(q.it[n][0]>=0&&(!q.b||q.b[n*4]<=x&&q.b[n*4+1]<=y&&q.b[n*4+2]>=x&&q.b[n*4+3]>=y)&&scratch.isPointInPath(q.p[n],x,y))return q.F[n]??n;return-1};
  const tap=(cx,cy)=>{const r=$('#sheet').getBoundingClientRect(),u=u0*V.k,x=V.x+(cx-r.left-W/2)/u,y=V.y+(cy-r.top-H/2)/u,ok=n=>n>=0&&q.it[n][0]==cur&&!st.s.has(n);scratch.setTransform(1,0,0,1,0,0);let n=at(x,y);
   /* الحتة صغيرة والصباع كبير: ندوّر حوالين اللمسة */if(!ok(n))for(const R of[7,14])for(let a=0;a<8;a++){const m=at(x+Math.cos(a*.785)*R/u,y+Math.sin(a*.785)*R/u);if(ok(m)){n=m;break}}
-  if(ok(n))return fill(n);if(n<0||st.s.has(n))return;beep(170);msg(`الحتة دي رقم ${ar(q.it[n][0]+1)}`)};
+  if(ok(n))return fill(n);if(n<0||st.s.has(n))return;beep(170)};
  S.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();cancelAnimationFrame(an);try{S.setPointerCapture(e.pointerId)}catch{}if(!pt.size){mv=0;mx=0}pt.set(e.pointerId,[e.clientX,e.clientY]);mx=Math.max(mx,pt.size);pv=null});
  S.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];if(pt.size==1){mv+=Math.hypot(dx,dy);if(mv<10&&mx==1)return pt.set(e.pointerId,[e.clientX,e.clientY]);if(V.k>1.03){const u=u0*V.k;V.x-=dx/u;V.y-=dy/u;go2()}}pt.set(e.pointerId,[e.clientX,e.clientY]);
   if(pt.size==2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,c=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(pv)zoomAt(c,d/pv.d,c[0]-pv.c[0],c[1]-pv.c[1]);pv={d,c}}});
@@ -322,7 +326,7 @@ const tok=p=>{if(!P)return;P.q.push(code(p[0])+code(p[1]));P.x=Math.round(p[0]);
 const pub=()=>{if(!P)return;if(room)room.presence({k:P.key,n:db.nick,c:P.c,x:P.x,y:P.y,ob:P.ob,ct:P.ct,bo:P.bots.map(b=>b.o),m:ops.filter(o=>!o.remote).length,dn:{...P.dn},cl:colOut()||null,i:at,o:Math.max(0,P.q.length-600),q:P.q.slice(-600).join('')}).catch(()=>{})};
 const leave=()=>{if(!P)return;clearInterval(P.iv);P=null;$('#curs').textContent='';room?.presence({k:null,ob:null,dn:null,q:null,bo:null,cl:null}).catch(()=>{})};
 /* خطوة خلصها حد تاني */
-const gain=(i,strokes)=>{if(ops.some(o=>o.i==i))return;const s=L.s[i];if(s.t=='s'){const g=sample(s.d),n=strokes?.flat().length||0;if(n<4||g.filter(p=>strokes.flat().some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<22)).length<g.length*.85)strokes=[g];strokes=strokes.map(t=>t.map(p=>[p[0],p[1],s.w,p[3]||0]))}
+const gain=(i,strokes)=>{if(ops.some(o=>o.i==i))return;const s=L.s[i];if(s.t=='s')return ops.push({i,remote:1,auto:1});
  ops.push({i,remote:1,pts:strokes||[],x:s.x,y:s.y,clean:s.t=='f'&&(!strokes?.length||grade(s,strokes).cov<.5)})};
 /* سجل الرسم: ;نوع مقاس; بداية خط، ;u0; تراجع، ;y0; إعادة */
 const seg=(tk,s)=>{const out=[],un=[];let c=null,k=0,m=1;for(const t of tk){if(t[0]==';'){c=null;if(t[1]=='u'){if(out.length)un.push(out.pop())}else if(t[1]=='y'){if(un.length)out.push(un.pop())}else{k=/[0-689]/.test(t[1])?+t[1]:0;m=mulOf(parseInt(t[2],32)||0);un.length=0}continue}
@@ -342,7 +346,7 @@ const hear=()=>{const ps=room.peers();$('#here').textContent=ps.length>1?`${ar(p
  for(const k of P.R.keys())if(!seen.has(k)){P.R.delete(k);ch=true}
  if(ch){cache();const now=P.ob==null||!left(P.ob)?-2:stepsOf(P.ob)[P.dn[P.ob]||0];if(now!=at||at<0)step();else{bar();pub()}}
  who();ask()};
-const bar=()=>{prog(ops.length/L.s.length);$('#stepn').textContent=at<0?'':`الخطوة ${ar(ops.length+1)} من ${ar(L.s.length)}`};
+const bar=()=>{prog(doneN()/mainN(L));$('#stepn').textContent=at<0?'':`الخطوة ${ar(doneN()+1)} من ${ar(mainN(L))}`};
 const all=()=>[...P.R.values(),...P.bots];
 const drawPeers=t=>{for(const r of all()){const s=L.s[r.i];if(!s||s.t!=t||!r.st.length||ops.some(o=>o.i==r.i))continue;if(t=='f')brush(cx,s,{pts:r.st});else for(const p of r.st)inkSeg(cx,p,s.c)}
  if(t=='s'){const c=$('#curs'),l=all().filter(r=>r.x>-50&&r.y>-50&&r.i>=0);while(c.children.length<l.length)c.append(document.createElement('i'));while(c.children.length>l.length)c.lastChild.remove();l.forEach((r,i)=>{const e=c.children[i];e.textContent=r.n;e.style.background=r.c;e.style.left=clamp(r.x/6,0,100)+'%';e.style.top=clamp(r.y/6,0,100)+'%'})}};
@@ -403,7 +407,8 @@ $('#bl').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;tool=last
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('#bl,#brush'))menu(false)},true);
 $('#lasso').onclick=()=>{tool=tool==8?last0:8;menu(false);tools()};$('#rub').onclick=()=>{tool=tool==9?last0:9;tools()};
 $('#size').oninput=e=>{size[tool==9?1:0]=+e.target.value;const s=L?.s[at];if(s?.t!='f')return;const d=$('#dot'),w=(tool==9?Math.max(8,fieldOf(s).bw*.45):s.bw)*mulOf(+e.target.value);d.hidden=false;d.style.width=d.style.height=w/6+'%';d.style.background=tool==9?'#fff':s.c;clearTimeout(d.t);d.t=setTimeout(()=>d.hidden=true,700)};
-$('#ok').onclick=()=>{if(lock||pid!==null||!L?.s[at])return;if(ready2())return endFill();pop(pend.length?'لسه فاضل حتة':'نرسم الخطوة دي الأول',300,60,'mid');showGuide();if(L.s[at].t=='f')rest(1)};
+$('#ok').onclick=()=>{if(lock||pid!==null||!L?.s[at])return;const left=cells?.some(c=>!c[2]),y=ready2();if(y&&(full()||!left||ask2==at))return endFill();if(pend.length)ask2=at;beep(300);beep(230,.14,.22);showGuide();if(Z.k>1.05)glide(1,0,0,0);rest(1);nextBtn();
+ warn(!pend.length?'لسه مارسمناش الخطوة دي. نلوّن مكان المربعات':y?'لسه فيه حتت ماترسمتش! نكمّلها، أو ندوس تاني لو عاجبنا كده':'لسه فيه حتت ماترسمتش! نلوّن الأماكن اللي بتنوّر')};
 const log=t=>{if(P){P.q.push(';'+t+'0;');pub()}};
 $('#undo').onclick=()=>{if(lock||pid!==null)return;const s=L.s[at];flash=null;if(pend.length){rs.push(pend.pop());log('u');s.t=='f'?fresh():checkLine();return}if(g0?.op){g0=null;$('#tip').textContent=s.tip||'لمسة واحدة في المكان ده';tools();return ask()}};/* اللي خلص بزرار «اللي بعدها» ما بيرجعش */
 $('#redo').onclick=()=>{if(lock||pid!==null||!rs.length)return;pend.push(rs.pop());log('y');L.s[at].t=='f'?fresh():checkLine()};

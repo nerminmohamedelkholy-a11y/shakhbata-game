@@ -1,3 +1,5 @@
+/* عدد الخطوط الرفيعة في كل رسمة: بتترسم لوحدها، فمش بتتحسب خطوات */
+const LINES={ramen:19,croissant:13,jelly:4,konafa:16,sobia:9,omali:15,qatayef:12,balahsham:17,smoothie:18,milkshake:11,donuts:1,bearcake:8,icecup:12,pizza:9,eish:1,pancake:8,roulade:11,ringdonut:17,cottoncandy:18,skater:7,dancer:2,hugcat:1,hatwitch:8,grandpa:2,doll2:2,horse:6,ful:2,camel:3,ahwa:4,felucca:5,moez:1,newyear:2,bearheart:6,ramadangirl:5,kahk:3,sheep:3,spring:6,penguins:4,frog:5,panda:5,fox:1,tea:1,cupcake:8,koshari:11,snail:9,whale:5,cactus:5,kite:9,fish:5,teacup:14,fanous:10,doll:14};
 /* كل قسم ورسوماته: [id, الاسم, عدد الخطوات, عدد الأجزاء]. الخطوات في ملف لوحدها بيتحمّل لما نفتح الرسمة */
 {
 const S=['الأساس','الكتل','الألوان','التفاصيل','الستروك'],D=['الأساس','الكتل الكبيرة','الطبقة التانية','الزخارف','الظلال','الخطوط واللمعة'];
