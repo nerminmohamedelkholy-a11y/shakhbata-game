@@ -70,7 +70,7 @@ const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),CKS=[['#e3a5ea','#b93fc6
 const TINT=new Set('ramen croissant konafa jelly sobia omali qatayef balahsham smoothie milkshake donuts bearcake icecup pizza eish pancake roulade ringdonut cottoncandy tanoura felucca penguins snail whale kahk grandpa newyear'.split(' ')),paper=()=>TINT.has(L.id)?L.bg:'#ffffff';
 const CK=c=>{const vs=[c,paper()].map(rgb),b=CKS.map(k=>Math.min(...vs.map(v=>Math.hypot(...rgb(k[1]).map((x,i)=>x-v[i]))))),[l,d]=b[0]>130?CKS[0]:CKS[b.indexOf(Math.max(...b))];return`<defs><pattern id="ck" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 0H20V20H0Z" fill="${l}"/><path d="M0 0H10V10H0ZM10 10H20V20H10Z" fill="${d}"/></pattern></defs>`};
 const lines=()=>{for(let s;(s=L.s[at])?.t=='s';){const o={i:at,auto:1};ops.push(o);bd=1;drawInk(L.lay?pl:il,L,o);if(P){P.dn[s.o]=(P.dn[s.o]||0)+1;claim()}else at++}},doneN=()=>ops.filter(o=>!o.auto).length;
-let nf=0,ask2=-1;const step=()=>{pend=[];cur=null;g0=null;cells=null;ask2=-1;warn('');wet();if(P){pid=null;claim()}lines();const s=L.s[at],n=L.s.length,m=mainN(L);
+let nf=0;const step=()=>{pend=[];cur=null;g0=null;cells=null;warn('');wet();if(P){pid=null;claim()}lines();const s=L.s[at],n=L.s.length,m=mainN(L);
  prog(doneN()/m);
  if(!s){gd.innerHTML='';if(P){pub();who()}if(P&&ops.length<n){$('#tip').textContent='كل الأشكال محجوزة، مستنيين الباقي يخلّص';$('#stepn').textContent='';nextBtn();return frame()}nextBtn();return finish()}
  $('#sn').textContent=s.n||L.name;$('#paper').style.background=paper();$('#tip').textContent=s.tip||(s.t=='f'?'نلوّن المساحة دي':s.t=='d'?'لمسة واحدة في المكان ده':'وخط كمان زيه');$('#swc').style.background=s.c;if(!$('#pal').hidden)pal();$('#stepn').textContent=`الخطوة ${ar(doneN()+1)} من ${ar(m)}`;
@@ -122,7 +122,7 @@ const settle=()=>{if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sha
 /* ---- الصوابع ----
  القاعدة: صباع واحد يرسم. صباعين = زوم وتحريك لو اتحركوا، ورجوع لو لمسة سريعة. تلاتة = إعادة.
  العدد بييجي من المتصفح مع كل لمسة، فمفيش صباع بيضيع. m: z زوم، x متساب لحد ما الإيد كلها تترفع */
-let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v41\n'+d.L.join('\n')};
+let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v42\n'+d.L.join('\n')};
 if(DBG){dbg(navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90));addEventListener('error',e=>dbg('ERR '+e.message))}
 const busy=()=>!!g2&&g2.n>1;
 const fing=e=>Array.from(e.touches).filter(t=>t.touchType!='stylus'&&stage.contains(t.target)&&!palms.has(t.identifier)),two=f=>f.slice(0,2).map(t=>[t.identifier,t.clientX,t.clientY]);
@@ -150,9 +150,9 @@ const width=()=>L.s[at].w||6;/* سمك ثابت: لا ضغط القلم ولا �
 /* نقيس اللي اترسم فعلًا، ونكمّل لوحدنا بس لو المساحة اتملت ومفيش بقع بره */
 const SPILL=.14;let gt=0,gw=140;
 /* الخطوة ما بتتقفلش غير لما ندوس الزرار */
-const ready2=()=>{const s=L?.s[at];if(!s||!g0)return false;return s.t=='f'?pend.length>0&&g0.cov>=(fieldOf(s).area<450?.2:.5):!!g0.op};
-const full=()=>ready2()&&(L.s[at].t!='f'||g0.cov>=(fieldOf(L.s[at]).m<6.5?.85:.96));
-const nextBtn=()=>{const s=L?.s[at],y=ready2();$('#ok').hidden=!s;$('#ok').setAttribute('aria-disabled',!y);$('#ok').classList.toggle('go',full());$('#okt').textContent=ask2==at&&y&&!full()?'نكمّل كده':s&&doneN()+1>=mainN(L)?'خلصنا':'اللي بعدها'};
+/* الخطوة ما تعدّيش وفيها جزء كبير ناقص. الحتت الصغيرة عادي */
+const ready2=()=>{const s=L?.s[at];if(!s||!g0)return false;if(s.t!='f')return!!g0.op;const F=fieldOf(s);return pend.length>0&&g0.cov>=(F.area<450?.4:F.m<6.5?.75:.9)},full=ready2;
+const nextBtn=()=>{const s=L?.s[at],y=ready2();$('#ok').hidden=!s;$('#ok').setAttribute('aria-disabled',!y);$('#ok').classList.toggle('go',full());$('#okt').textContent=s&&doneN()+1>=mainN(L)?'خلصنا':'اللي بعدها'};
 const check=()=>{const s=L.s[at];g0=grade(s,moved()?[...pend,cur]:pend,cells);gt=performance.now();nextBtn();$('#tip').textContent=g0.out>SPILL&&g0.cov>.6?'في لون خرج بره الحدود. نمسحه بالاستيكة، أو نكمّل كده':g0.cov>.3&&steady(pend)<70?'الإيد بترعش شوية. نمشي بالراحة':full()?'تمام! ندوس على الزرار لما نخلص':s.tip||'نلوّن المربعات كلها'};
 /* خط: نقيس كل الضربات سوا */
 const checkLine=()=>{const s=L.s[at],r=pend.length?judge(pend):null;g0=r&&!r.bad&&!r.more?{op:{i:at,pts:pend,...r}}:null;$('#tip').textContent=g0?'تمام! ندوس على الزرار لما نخلص':s.tip||'وخط كمان زيه';nextBtn();tools();ask();return r};
@@ -176,13 +176,11 @@ const softOf=s=>{let z;if(s.t=='f')z=Math.sqrt(fieldOf(s).area)*.34;else{let a=1
 const send=n=>{for(;cur&&cur.sent<n;)tok(cur[cur.sent++])};
 /* نقطة تلوين: كل أداة ليها عرضها */
 const dab=(s,p,k,e,q)=>{if(k==8)return[p[0],p[1],0,8];const m=mulOf(size[k==9?1:0]);if(k==9)return[p[0],p[1],Math.max(8,fieldOf(s).bw*.45)*m,9];return[p[0],p[1],fillW(s,p[0],p[1],m,q),k]};
-/* تنبيه الناقص: كلام كبير فوق الورقة، والحتت الناقصة نفسها بتنوّر */
+/* تنبيه الناقص: كلام كبير فوق الورقة */
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.tray,.bar'))warn('')});
 let wnT=0;const warn=t=>{const w=$('#warn');clearTimeout(wnT);w.hidden=!t;if(!t)return;w.textContent=t;wnT=setTimeout(()=>w.hidden=true,5000)};
-/* البقع اللي لسه ناقصة */
-const rest=f=>{const g=$('#lf');if(!g)return;f||=ask2==at;const l=cells.filter(c=>!c[2]),end=pend.length>0&&g0?.cov>.985;const ck=gd.querySelector('.g');if(ck&&mode!='memory')ck.style.opacity=pend.length&&g0?.cov>.995?0:1;if(end){g.innerHTML='';return}if(!pend.length||!f&&l.length>cells.length*.3){g.innerHTML='';return}const sp=L.s[at],h=(sp.gs||10)*.5+(f?17:11),d=l.map(c=>`M${c[0]-h} ${c[1]-h}h${2*h}v${2*h}h${-2*h}z`).join('');
- /* الناقص بيبان بشكله هو: حد غامق فحد أبيض فلون صريح، وبينبض لما ندوس على الزرار قبل ما نخلص */
- g.innerHTML=d?`<clipPath id="msc"><path d="${d}"/></clipPath><g class="mis${f?' on':''}" clip-path="url(#msc)"><path d="${sp.d}" stroke="#4a2b18" stroke-width="${f?20:12}"/><path d="${sp.d}" stroke="#fff" stroke-width="${f?13:7}"/><path class="mf" d="${sp.d}"/></g>`:''};
+/* المربعات تفضل باينة في الحتت اللي لسه ناقصة */
+const rest=()=>{const ck=gd.querySelector('.g');if(ck&&mode!='memory')ck.style.opacity=pend.length&&g0?.cov>.995?0:1};
 /* رعشة الإيد: كل نقطة بعدت قد إيه عن نص المسافة بين اللي قبلها واللي بعدها. لفّات الزجزاج نفسها مش محسوبة */
 const steady=pts=>{const v=[];for(const l0 of pts){const p=l0.raw||l0;if(p[0][3]>7)continue;const o=[];let l=null;for(const q of p)if(!l||Math.hypot(q[0]-l[0],q[1]-l[1])>=8)o.push(l=q);for(let i=2;i<o.length;i++)v.push(Math.hypot(o[i-2][0]-2*o[i-1][0]+o[i][0],o[i-2][1]-2*o[i-1][1]+o[i][1])/2)}
  if(v.length<8)return 100;v.sort((a,b)=>a-b);return Math.round(100-clamp((avg(v.slice(0,Math.ceil(v.length*.7)))-.7)*32,0,80))};
@@ -408,8 +406,7 @@ $('#bl').onclick=e=>{const b=e.target.closest('[data-b]');if(!b)return;tool=last
 addEventListener('pointerdown',e=>{if(!e.target.closest?.('#bl,#brush'))menu(false)},true);
 $('#lasso').onclick=()=>{tool=tool==8?last0:8;menu(false);tools()};$('#rub').onclick=()=>{tool=tool==9?last0:9;tools()};
 $('#size').oninput=e=>{size[tool==9?1:0]=+e.target.value;const s=L?.s[at];if(s?.t!='f')return;const d=$('#dot'),w=(tool==9?Math.max(8,fieldOf(s).bw*.45):s.bw)*mulOf(+e.target.value);d.hidden=false;d.style.width=d.style.height=w/6+'%';d.style.background=tool==9?'#fff':s.c;clearTimeout(d.t);d.t=setTimeout(()=>d.hidden=true,700)};
-$('#ok').onclick=()=>{if(lock||pid!==null||!L?.s[at])return;const left=cells?.some(c=>!c[2]),y=ready2();if(y&&(full()||!left||ask2==at))return endFill();if(pend.length)ask2=at;beep(300);beep(230,.14,.22);showGuide();if(Z.k>1.05)glide(1,0,0,0);rest(1);nextBtn();
- warn(!pend.length?'لسه مارسمناش الخطوة دي. نلوّن مكان المربعات':y?'لسه فيه حتت ماترسمتش! نكمّلها، أو ندوس تاني لو عاجبنا كده':'لسه فيه حتت ماترسمتش! نلوّن الأماكن اللي بتنوّر')};
+$('#ok').onclick=()=>{if(lock||pid!==null||!L?.s[at])return;if(ready2())return endFill();beep(300);beep(230,.14,.22);showGuide();if(Z.k>1.05)glide(1,0,0,0);nextBtn();warn(pend.length?'لسه فيه جزء كبير ماترسمش. نكمّله الأول':'لسه مارسمناش الخطوة دي')};
 const log=t=>{if(P){P.q.push(';'+t+'0;');pub()}};
 $('#undo').onclick=()=>{if(lock||pid!==null)return;const s=L.s[at];flash=null;if(pend.length){rs.push(pend.pop());log('u');s.t=='f'?fresh():checkLine();return}if(g0?.op){g0=null;$('#tip').textContent=s.tip||'لمسة واحدة في المكان ده';tools();return ask()}};/* اللي خلص بزرار «اللي بعدها» ما بيرجعش */
 $('#redo').onclick=()=>{if(lock||pid!==null||!rs.length)return;pend.push(rs.pop());log('y');L.s[at].t=='f'?fresh():checkLine()};
