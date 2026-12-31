@@ -122,7 +122,7 @@ const settle=()=>{if(Z.k<1.1)glide(1,0,0,0);else{px=cv.offsetWidth*Z.k;zui();sha
 /* ---- الصوابع ----
  القاعدة: صباع واحد يرسم. صباعين = زوم وتحريك لو اتحركوا، ورجوع لو لمسة سريعة. تلاتة = إعادة.
  العدد بييجي من المتصفح مع كل لمسة، فمفيش صباع بيضيع. m: z زوم، x متساب لحد ما الإيد كلها تترفع */
-let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v40\n'+d.L.join('\n')};
+let g2=null;/* إيد ساندة مع القلم: مش محسوبة من الصوابع */const palms=new Set,seen=new Map,DBG=/[?&]t=1/.test(location.search),dbg=t=>{if(!DBG)return;let d=$('#dbg');if(!d){d=document.createElement('pre');d.id='dbg';d.style.cssText='position:fixed;inset:auto 8px 90px auto;z-index:99;margin:0;padding:10px 14px;background:#000d;color:#fff;font:15px/1.5 monospace;border-radius:12px;pointer-events:none;max-width:70vw;white-space:pre-wrap;direction:ltr;text-align:left';document.body.append(d);d.L=[]}d.L.push(t);d.L=d.L.slice(-9);d.textContent='v41\n'+d.L.join('\n')};
 if(DBG){dbg(navigator.userAgent.replace(/^.*?\(/,'(').slice(0,90));addEventListener('error',e=>dbg('ERR '+e.message))}
 const busy=()=>!!g2&&g2.n>1;
 const fing=e=>Array.from(e.touches).filter(t=>t.touchType!='stylus'&&stage.contains(t.target)&&!palms.has(t.identifier)),two=f=>f.slice(0,2).map(t=>[t.identifier,t.clientX,t.clientY]);
@@ -151,7 +151,7 @@ const width=()=>L.s[at].w||6;/* سمك ثابت: لا ضغط القلم ولا �
 const SPILL=.14;let gt=0,gw=140;
 /* الخطوة ما بتتقفلش غير لما ندوس الزرار */
 const ready2=()=>{const s=L?.s[at];if(!s||!g0)return false;return s.t=='f'?pend.length>0&&g0.cov>=(fieldOf(s).area<450?.2:.5):!!g0.op};
-const full=()=>ready2()&&(L.s[at].t!='f'||g0.cov>=(fieldOf(L.s[at]).m<6.5?.75:.88));
+const full=()=>ready2()&&(L.s[at].t!='f'||g0.cov>=(fieldOf(L.s[at]).m<6.5?.85:.96));
 const nextBtn=()=>{const s=L?.s[at],y=ready2();$('#ok').hidden=!s;$('#ok').setAttribute('aria-disabled',!y);$('#ok').classList.toggle('go',full());$('#okt').textContent=ask2==at&&y&&!full()?'نكمّل كده':s&&doneN()+1>=mainN(L)?'خلصنا':'اللي بعدها'};
 const check=()=>{const s=L.s[at];g0=grade(s,moved()?[...pend,cur]:pend,cells);gt=performance.now();nextBtn();$('#tip').textContent=g0.out>SPILL&&g0.cov>.6?'في لون خرج بره الحدود. نمسحه بالاستيكة، أو نكمّل كده':g0.cov>.3&&steady(pend)<70?'الإيد بترعش شوية. نمشي بالراحة':full()?'تمام! ندوس على الزرار لما نخلص':s.tip||'نلوّن المربعات كلها'};
 /* خط: نقيس كل الضربات سوا */
@@ -179,9 +179,10 @@ const dab=(s,p,k,e,q)=>{if(k==8)return[p[0],p[1],0,8];const m=mulOf(size[k==9?1:
 /* تنبيه الناقص: كلام كبير فوق الورقة، والحتت الناقصة نفسها بتنوّر */
 document.addEventListener('pointerdown',e=>{if(e.target.closest('.tray,.bar'))warn('')});
 let wnT=0;const warn=t=>{const w=$('#warn');clearTimeout(wnT);w.hidden=!t;if(!t)return;w.textContent=t;wnT=setTimeout(()=>w.hidden=true,5000)};
-/* دواير حوالين البقع اللي لسه ناقصة */
-const rest=f=>{const g=$('#lf');if(!g)return;f||=ask2==at;const l=cells.filter(c=>!c[2]),end=pend.length>0&&g0?.cov>.985;const ck=gd.querySelector('.g');if(ck&&mode!='memory')ck.style.opacity=pend.length&&g0?.cov>.995?0:1;if(end){g.innerHTML='';return}if(!pend.length||!f&&l.length>cells.length*.3){g.innerHTML='';return}const q=[];for(const c of l){const n=q.find(k=>Math.hypot(k[0]-c[0],k[1]-c[1])<44);n?n[2]++:q.push([c[0],c[1],1])}
- const h=(L.s[at].gs||10)*.7;g.innerHTML=(f?`<path class="mis" d="${l.map(c=>`M${c[0]-h} ${c[1]-h}h${2*h}v${2*h}h${-2*h}z`).join('')}"/>`:'')+q.sort((a,b)=>b[2]-a[2]).slice(0,f?l.length>cells.length*.25?0:12:7).map(f?c=>`<g class="mr" style="transform-origin:${c[0]}px ${c[1]}px"><circle cx="${c[0]}" cy="${c[1]}" r="30" fill="none" stroke="#fff" stroke-width="13"/><circle cx="${c[0]}" cy="${c[1]}" r="30" fill="none" stroke="#f2452d" stroke-width="7"/></g>`:c=>`<circle cx="${c[0]}" cy="${c[1]}" r="22" fill="none" stroke="#fff" stroke-width="6"/><circle cx="${c[0]}" cy="${c[1]}" r="22" fill="none" stroke="#e4607b" stroke-width="3"/>`).join('')};
+/* البقع اللي لسه ناقصة */
+const rest=f=>{const g=$('#lf');if(!g)return;f||=ask2==at;const l=cells.filter(c=>!c[2]),end=pend.length>0&&g0?.cov>.985;const ck=gd.querySelector('.g');if(ck&&mode!='memory')ck.style.opacity=pend.length&&g0?.cov>.995?0:1;if(end){g.innerHTML='';return}if(!pend.length||!f&&l.length>cells.length*.3){g.innerHTML='';return}const sp=L.s[at],h=(sp.gs||10)*.5+(f?17:11),d=l.map(c=>`M${c[0]-h} ${c[1]-h}h${2*h}v${2*h}h${-2*h}z`).join('');
+ /* الناقص بيبان بشكله هو: حد غامق فحد أبيض فلون صريح، وبينبض لما ندوس على الزرار قبل ما نخلص */
+ g.innerHTML=d?`<clipPath id="msc"><path d="${d}"/></clipPath><g class="mis${f?' on':''}" clip-path="url(#msc)"><path d="${sp.d}" stroke="#4a2b18" stroke-width="${f?20:12}"/><path d="${sp.d}" stroke="#fff" stroke-width="${f?13:7}"/><path class="mf" d="${sp.d}"/></g>`:''};
 /* رعشة الإيد: كل نقطة بعدت قد إيه عن نص المسافة بين اللي قبلها واللي بعدها. لفّات الزجزاج نفسها مش محسوبة */
 const steady=pts=>{const v=[];for(const l0 of pts){const p=l0.raw||l0;if(p[0][3]>7)continue;const o=[];let l=null;for(const q of p)if(!l||Math.hypot(q[0]-l[0],q[1]-l[1])>=8)o.push(l=q);for(let i=2;i<o.length;i++)v.push(Math.hypot(o[i-2][0]-2*o[i-1][0]+o[i][0],o[i-2][1]-2*o[i-1][1]+o[i][1])/2)}
  if(v.length<8)return 100;v.sort((a,b)=>a-b);return Math.round(100-clamp((avg(v.slice(0,Math.ceil(v.length*.7)))-.7)*32,0,80))};
